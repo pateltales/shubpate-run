@@ -44,7 +44,7 @@ To sync locally without the browser step, also set `STRAVA_REFRESH_TOKEN=...`. I
 | `athlete` | Name, profile photo URL, city/state/country |
 | `run_stats` | Total runs, total miles, total races, years active |
 | `ride_stats` | Total rides, total miles, years active |
-| `prs` | Best pace projected to standard distances (5K, 10K, HM, Marathon) |
+| `prs` | Strava best efforts for 5K, 10K, half marathon and marathon (see below) |
 | `runs` | All runs — id, name, date, distance, pace, HR, elevation, race flag, etc. |
 | `rides` | All rides — id, name, date, distance, speed, elevation, etc. |
 
@@ -52,7 +52,9 @@ To sync locally without the browser step, also set `STRAVA_REFRESH_TOKEN=...`. I
 - Runs: `Run`, `TrailRun`, `VirtualRun`
 - Rides: `Ride`, `VirtualRide`, `EBikeRide`, `MountainBikeRide`, `GravelRide`, `Handcycle`, `Velomobile`
 
-**PR calculation:** Uses pace (sec/mile), not raw time. The fastest pace from all runs in a distance category is projected to the exact standard distance. This matches how Strava calculates PRs.
+**PR calculation:** PRs are Strava's own *best efforts* — the fastest 5K/10K/half/marathon stretch inside any run, by elapsed time — stored in `best-efforts.json`. It was seeded with Strava's all-time bests on Dec 7, 2026; each sync fetches the details of runs it hasn't checked yet (one API call per new run of 5 km or more, at most 60 per sync) and updates a record when a faster effort appears. To re-seed, edit `best-efforts.json` by hand.
+
+**Dates** use each activity's local start time (`start_date_local`), so evening runs land on the right day.
 
 ---
 
@@ -63,6 +65,7 @@ shubpate-run/
 ├── index.html          # Entire website (HTML + CSS + JS, single file)
 ├── strava-data.json    # Fetched Strava data — source of truth for the site
 ├── fetch-strava.mjs    # Node.js script to pull fresh data from Strava API
+├── best-efforts.json   # Strava best efforts (PRs) + which runs have been checked
 ├── photos/             # Race photos served straight from this repo
 ├── .github/workflows/  # sync-strava.yml — scheduled Strava sync
 ├── CNAME               # run.pateltales.com — GitHub Pages custom domain
@@ -122,6 +125,7 @@ Edit the `RACES` array at the top of the `<script>` in `index.html`:
 - `start` needs the Pacific offset: `-08:00` in winter, `-07:00` from mid-March to early November.
 - If the start time isn't announced, use `T00:00:00` and `startKnown:false` — the bib then shows the date only.
 - `band` is the bib's header color; `short` is the label on the season timeline.
+- Add `kind:'ride'` for bike events (e.g. STP) so the finished bib links to that day's ride instead of a run.
 - The next upcoming race is pinned to the hero photo automatically. After a race, its bib shows a check mark and links to that day's run on Strava with its time.
 - The season timeline spans Dec 2026 – Dec 2027; update `t0` / `t1` in `renderSeason()` for a new season.
 

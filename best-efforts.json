@@ -1,0 +1,30 @@
+{
+  "checked_after": "2026-12-07T08:00:00Z",
+  "checked_ids": [],
+  "prs": {
+    "5k": {
+      "seconds": 1458,
+      "date": "2026-03-06",
+      "name": "Day 65 Run 46: Accidental 5k PR",
+      "activity_id": 17630753762
+    },
+    "10k": {
+      "seconds": 3045,
+      "date": "2016-11-27",
+      "name": "Morning Run",
+      "activity_id": 913402222
+    },
+    "half_marathon": {
+      "seconds": 6658,
+      "date": "2026-04-26",
+      "name": "Day 117 Run 77: Eugene Full Marathon",
+      "activity_id": 18270213598
+    },
+    "marathon": {
+      "seconds": 13839,
+      "date": "2026-04-26",
+      "name": "Day 117 Run 77: Eugene Full Marathon",
+      "activity_id": 18270213598
+    }
+  }
+}

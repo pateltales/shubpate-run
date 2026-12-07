@@ -153,6 +153,7 @@
       background:var(--band); color:#fff; margin-top:26px;
       font-family:var(--display); font-weight:800; text-transform:uppercase;
       font-size:1.05rem; letter-spacing:.04em; padding:.35rem .75rem; line-height:1.15;
+      min-height:3.1em; display:flex; align-items:center; justify-content:center;
     }
     .bib-num {
       font-family:var(--display); font-weight:900; line-height:.85;
@@ -167,27 +168,27 @@
     .bib a { color:var(--band); font-weight:600; }
 
     /* season timeline */
-    .season-line { position:relative; height:64px; margin:0 0 2.5rem; }
-    .season-track { position:absolute; left:0; right:0; top:30px; height:3px; background:var(--ink); border-radius:2px; }
+    .season-line { position:relative; height:86px; margin:0 0 2.5rem; }
+    .season-track { position:absolute; left:0; right:0; top:52px; height:3px; background:var(--ink); border-radius:2px; }
     .season-month {
-      position:absolute; top:40px; transform:translateX(-50%);
+      position:absolute; top:62px; transform:translateX(-50%);
       font-size:.75rem; color:var(--ink-3);
     }
     .season-month::before {
       content:''; position:absolute; left:50%; top:-12px; width:1px; height:8px; background:var(--ink-3);
     }
     .season-flag {
-      position:absolute; top:0; transform:translateX(-50%);
+      position:absolute; bottom:29px; transform:translateX(-50%);
       display:flex; flex-direction:column; align-items:center;
     }
     .season-flag span {
       font-family:var(--display); font-weight:800; font-size:.95rem; line-height:1;
       background:var(--band); color:#fff; padding:.2rem .4rem; border-radius:3px; white-space:nowrap;
     }
-    .season-flag i { width:2px; height:14px; background:var(--band); }
-    .season-flag b { width:11px; height:11px; border-radius:50%; background:var(--band); border:2px solid var(--paper); margin-top:-2px; }
+    .season-flag i { width:2px; height:var(--pole,12px); background:var(--band); }
+    .season-flag b { width:11px; height:11px; border-radius:50%; background:var(--band); border:2px solid var(--paper); }
     .season-today {
-      position:absolute; top:22px; transform:translateX(-50%);
+      position:absolute; top:44px; transform:translateX(-50%);
       width:19px; height:19px; border-radius:50%; background:var(--accent);
       border:3px solid var(--paper); box-shadow:0 0 0 2px var(--accent);
     }
@@ -195,7 +196,7 @@
       position:absolute; top:24px; left:50%; transform:translateX(-50%);
       font-style:normal; font-size:.75rem; font-weight:700; color:var(--accent); white-space:nowrap;
     }
-    .bibs { display:grid; grid-template-columns:repeat(4,1fr); gap:1.25rem; }
+    .bibs { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:1.1rem; }
 
     /* ═══ NUMBERS ═══ */
     .facts { display:grid; grid-template-columns:repeat(4,1fr); }
@@ -346,7 +347,6 @@
 
     /* ═══ RESPONSIVE ═══ */
     @media (max-width:1000px) {
-      .bibs { grid-template-columns:repeat(2,1fr); }
       .facts { grid-template-columns:repeat(2,1fr); row-gap:2rem; }
       .fact:nth-child(3) { border-left:0; padding-left:0; }
       .panel.w7, .panel.w5 { grid-column:span 12; }
@@ -365,8 +365,8 @@
       .fact + .fact { border-left:0; padding-left:0; }
       .season-month:nth-child(odd) { display:none; }
       .season-flag span { display:none; }
-      .season-flag i { height:22px; }
       .season-flag b { width:15px; height:15px; }
+      .season-flag { bottom:27px; }
       .tally div { flex:0 0 50%; }
       .log .c-hr, .log .c-elev { display:none; }
       .results .r-date { display:none; }
@@ -423,7 +423,7 @@
   <div class="wrap">
     <div class="sec-head">
       <h2>The 2027 season</h2>
-      <p class="sec-note">Four races, from the first trail climb of the year to the hometown marathon over Thanksgiving weekend.</p>
+      <p class="sec-note">Four races and one very long ride, from the first trail climb of the year to the hometown marathon over Thanksgiving weekend.</p>
     </div>
     <div class="season-line" id="season-line" aria-hidden="true"></div>
     <div class="bibs" id="bibs"></div>
@@ -448,7 +448,7 @@
   <div class="wrap">
     <div class="sec-head">
       <h2 id="records-title">Personal bests</h2>
-      <p class="sec-note" id="records-note">Fastest pace at each distance, projected to the exact race length.</p>
+      <p class="sec-note" id="records-note">Strava best efforts: the fastest stretch of each distance inside any run.</p>
     </div>
     <table class="results">
       <thead><tr><th scope="col" class="r-dist">Distance</th><th scope="col" class="r-time" id="records-col">Time</th><th scope="col" class="r-date">Date</th><th scope="col" class="r-name">Activity</th></tr></thead>
@@ -584,6 +584,9 @@ const RACES = [
   { name:'Ancient Lakes Trail Run', event:'25K', start:'2027-04-10T00:00:00-07:00', startKnown:false,
     place:'Quincy, in the Columbia Basin', band:'#B07D24', short:'Ancient Lakes',
     url:'https://ultrasignup.com/register.aspx?did=138661' },
+  { name:'Seattle to Portland', event:'One-day ride, 206 mi', start:'2027-07-10T00:00:00-07:00', startKnown:false, kind:'ride',
+    place:'Seattle to Portland in a single day', band:'#2C5F8A', short:'STP',
+    url:'https://cascade.org/STP' },
   { name:"Jack & Jill's Downhill", event:'Marathon', start:'2027-07-24T06:00:00-07:00', startKnown:true,
     place:'Hyak to North Bend, through the Snoqualmie Tunnel', band:'#1F6A72', short:'Jack & Jill',
     url:'https://jackjillmarathon.com/' },
@@ -712,7 +715,7 @@ const raceDay = r => r.start.slice(0,10);
 function raceResult(r){
   // A run on race day (prefer one marked as a race, then the longest).
   const day = raceDay(r);
-  const cands = (app.runs||[]).filter(x => x.date===day);
+  const cands = ((r.kind==='ride' ? app.rides : app.runs)||[]).filter(x => x.date===day);
   if (!cands.length) return null;
   return cands.sort((a,b)=>(b.is_race-a.is_race)||(b.distance_miles-a.distance_miles))[0];
 }
@@ -760,7 +763,12 @@ function renderSeason(){
   const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   let html = '<div class="season-track"></div>';
   html += months.map((m,i) => `<div class="season-month" style="left:${pos(new Date(2027,i,1))}%">${m}</div>`).join('');
-  html += RACES.map(r => `<div class="season-flag" style="left:${pos(new Date(r.start))}%;--band:${r.band}"><span>${esc(r.short)}</span><i></i><b></b></div>`).join('');
+  let lastLow = -100;
+  html += [...RACES].sort((a,b)=>new Date(a.start)-new Date(b.start)).map(r => {
+    const x = pos(new Date(r.start)), raise = x - lastLow < 9;   // too close: lift the label
+    if (!raise) lastLow = x;
+    return `<div class="season-flag" style="left:${x}%;--band:${r.band};--pole:${raise?34:12}px"><span>${esc(r.short)}</span><i></i><b></b></div>`;
+  }).join('');
   if (now >= t0 && now <= t1) html += `<div class="season-today" style="left:${pos(now)}%"><em>Today</em></div>`;
   document.getElementById('season-line').innerHTML = html;
 }
@@ -793,16 +801,14 @@ function renderRecords(){
   const isRun = mode==='run';
   document.getElementById('records-title').textContent = isRun ? 'Personal bests' : 'Fastest rides';
   document.getElementById('records-note').textContent = isRun
-    ? 'Fastest pace at each distance, projected to the exact race length.'
+    ? 'Strava best efforts: the fastest stretch of each distance inside any run.'
     : 'Highest average speed in each distance range.';
   document.getElementById('records-col').textContent = isRun ? 'Time' : 'Speed';
   const body = document.getElementById('records-body');
   if (isRun) {
     const labels = {'5k':'5K','10k':'10K','half_marathon':'Half marathon','marathon':'Marathon'};
-    const byDate = Object.fromEntries((app.runs||[]).map(r=>[r.date+'|'+r.name, r]));
     body.innerHTML = Object.entries(app.prs||{}).map(([k,pr]) => {
-      const run = byDate[pr.date+'|'+pr.name];
-      const name = run ? `<a href="${esc(run.strava_url)}" target="_blank" rel="noopener">${esc(pr.name)}</a>` : esc(pr.name);
+      const name = pr.strava_url ? `<a href="${esc(pr.strava_url)}" target="_blank" rel="noopener">${esc(pr.name)}</a>` : esc(pr.name);
       return `<tr><td class="r-dist">${labels[k]||esc(k)}</td><td class="r-time">${esc(pr.time)}</td><td class="r-date">${fmtDate(pr.date)}</td><td class="r-name">${name}</td></tr>`;
     }).join('');
   } else {

@@ -141,7 +141,7 @@ function formatActivity(a, type) {
     id: a.id,
     name: a.name,
     type,
-    date: a.start_date.split('T')[0],
+    date: (a.start_date_local || a.start_date).split('T')[0],
     distance_miles: metersToMiles(a.distance),
     distance_meters: a.distance,
     moving_time: a.moving_time,
@@ -172,6 +172,64 @@ function formatActivity(a, type) {
       distance_category: classifyRideDistance(a.distance),
     };
   }
+}
+
+// ─── Best efforts (PRs) ────────────────────────────────────────────────────
+const BEST_FILE = 'best-efforts.json';
+const BEST_NAMES = { '5k': '5k', '10k': '10k', 'half-marathon': 'half_marathon', 'marathon': 'marathon' };
+const MAX_DETAIL_CALLS = 60; // stay well under Strava's 100 requests / 15 min
+
+async function updateBestEfforts(token, rawRuns) {
+  let store = { checked_after: '1970-01-01T00:00:00Z', checked_ids: [], prs: {} };
+  try { store = JSON.parse(fs.readFileSync(BEST_FILE, 'utf8')); } catch { /* first run */ }
+  store.checked_ids ||= [];
+  const checked = new Set(store.checked_ids);
+
+  const toCheck = rawRuns
+    .filter(r => r.start_date > store.checked_after && r.distance >= 5000 && !checked.has(r.id))
+    .sort((a, b) => a.start_date.localeCompare(b.start_date));
+  if (toCheck.length) console.log(`Checking ${toCheck.length} new run(s) for best efforts...`);
+
+  let calls = 0;
+  for (const run of toCheck) {
+    if (calls >= MAX_DETAIL_CALLS) { console.log('  Reached the per-sync limit; the rest will be checked next sync.'); break; }
+    let detail;
+    try {
+      detail = await httpsGet(`https://www.strava.com/api/v3/activities/${run.id}`, token);
+      calls++;
+    } catch (err) {
+      console.log(`  Stopped checking best efforts: ${err.message.slice(0, 120)}`);
+      break; // keep progress so far; try the rest next sync
+    }
+    for (const be of detail.best_efforts || []) {
+      const key = BEST_NAMES[(be.name || '').toLowerCase()];
+      if (!key) continue;
+      const cur = store.prs[key];
+      if (!cur || be.elapsed_time < cur.seconds) {
+        store.prs[key] = {
+          seconds: be.elapsed_time,
+          date: run.start_date_local.split('T')[0],
+          name: run.name,
+          activity_id: run.id,
+        };
+        console.log(`  New ${key} best: ${formatTime(be.elapsed_time)} in "${run.name}"`);
+      }
+    }
+    store.checked_ids.push(run.id);
+  }
+
+  fs.writeFileSync(BEST_FILE, JSON.stringify(store, null, 2) + '\n');
+
+  const prs = {};
+  for (const key of ['5k', '10k', 'half_marathon', 'marathon']) {
+    const pr = store.prs[key];
+    if (!pr) continue;
+    prs[key] = {
+      time: formatTime(pr.seconds), date: pr.date, name: pr.name,
+      strava_url: `https://www.strava.com/activities/${pr.activity_id}`,
+    };
+  }
+  return prs;
 }
 
 // ─── Main ──────────────────────────────────────────────────────────────────
@@ -236,21 +294,11 @@ async function getAccessToken() {
   console.log(`  Runs:  ${rawRuns.length}`);
   console.log(`  Rides: ${rawRides.length}`);
 
-  // Run PRs — only consider runs within ±15% of each standard distance so
-  // a fast training run at a different distance can't distort the projected time.
-  const PR_TARGETS = { '5k': 3.107, '10k': 6.214, 'half_marathon': 13.109, 'marathon': 26.219 }; // miles
-  const prs = {};
-  for (const [dist, targetMiles] of Object.entries(PR_TARGETS)) {
-    const lo = targetMiles * 0.85;
-    const hi = targetMiles * 1.15;
-    const candidates = rawRuns
-      .filter(r => { const mi = r.distance / 1609.344; return mi >= lo && mi <= hi; })
-      .map(r => ({ secsPerMile: r.moving_time / (r.distance / 1609.344), date: r.start_date, name: r.name }));
-    if (candidates.length) {
-      const best = candidates.reduce((a, b) => a.secsPerMile < b.secsPerMile ? a : b);
-      prs[dist] = { time: formatTime(Math.round(best.secsPerMile * targetMiles)), date: best.date.split('T')[0], name: best.name };
-    }
-  }
+  // Run PRs — Strava's own best efforts (the fastest 5K/10K/etc. segment
+  // inside any run), kept in best-efforts.json. Each sync only checks runs
+  // started after `checked_after` (the date it was seeded with Strava's
+  // all-time bests) that it hasn't checked yet: one API call per new run.
+  const prs = await updateBestEfforts(token, rawRuns);
 
   // Stats
   const runMiles  = rawRuns.reduce((s, r)  => s + r.distance, 0) / 1609.344;
@@ -269,12 +317,12 @@ async function getAccessToken() {
       total_runs: rawRuns.length,
       total_miles: parseFloat(runMiles.toFixed(1)),
       total_races: rawRuns.filter(r => r.workout_type === 1).length,
-      years_active: [...new Set(rawRuns.map(r => r.start_date.split('-')[0]))].length,
+      years_active: [...new Set(rawRuns.map(r => (r.start_date_local || r.start_date).slice(0, 4)))].length,
     },
     ride_stats: {
       total_rides: rawRides.length,
       total_miles: parseFloat(rideMiles.toFixed(1)),
-      years_active: [...new Set(rawRides.map(r => r.start_date.split('-')[0]))].length,
+      years_active: [...new Set(rawRides.map(r => (r.start_date_local || r.start_date).slice(0, 4)))].length,
     },
     prs,
     runs:  rawRuns.map(a  => formatActivity(a, 'run')),
