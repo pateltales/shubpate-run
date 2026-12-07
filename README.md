@@ -125,6 +125,7 @@ Edit the `RACES` array at the top of the `<script>` in `index.html`:
 - `start` needs the Pacific offset: `-08:00` in winter, `-07:00` from mid-March to early November.
 - If the start time isn't announced, use `T00:00:00` and `startKnown:false` — the bib then shows the date only.
 - `band` is the bib's header color; `short` is the label on the season timeline.
+- `course` is the back of the bib, shown on hover (tap on phones, Tab on keyboards): `{ type, distance, distanceSub?, elevLabel, elev, note }`. Values are approximate, taken from published course data.
 - Add `kind:'ride'` for bike events (e.g. STP) so the finished bib links to that day's ride instead of a run.
 - The next upcoming race is pinned to the hero photo automatically. After a race, its bib shows a check mark and links to that day's run on Strava with its time.
 - The season timeline spans Dec 2026 – Dec 2027; update `t0` / `t1` in `renderSeason()` for a new season.
