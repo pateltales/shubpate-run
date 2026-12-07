@@ -97,6 +97,7 @@
     }
     .lede { font-size:clamp(1.05rem,1.6vw,1.25rem); max-width:34ch; color:var(--ink-2); margin-bottom:2rem; }
     .lede strong { color:var(--ink); font-weight:600; }
+    .lede span { display:block; }
     .tally { display:flex; flex-wrap:wrap; gap:0; border-top:2px solid var(--ink); max-width:560px; }
     .tally div { flex:1 1 0; min-width:110px; padding:.8rem 1rem .2rem 0; }
     .tally dt { font-size:.85rem; color:var(--ink-2); order:2; }
@@ -721,8 +722,8 @@ function renderHero(){
   document.getElementById('hero-name').textContent = a.name;
   document.title = `${a.name} · Running`;
   document.getElementById('lede').innerHTML = isRun
-    ? `Running in ${esc(a.city)} since ${since}, on roads and trails. <strong>${num(count)} runs and ${num(Math.round(s.total_miles))} miles</strong>, every one logged on Strava.`
-    : `Riding in ${esc(a.city)} since ${since}. <strong>${num(count)} rides and ${num(Math.round(s.total_miles))} miles</strong> so far.`;
+    ? `<span>Based in ${esc(a.city)}.</span><span>Running since ${since}.</span><span><strong>${num(count)} runs and ${num(Math.round(s.total_miles))} miles</strong>, every one logged on Strava.</span>`
+    : `<span>Based in ${esc(a.city)}.</span><span>Riding since ${since}.</span><span><strong>${num(count)} rides and ${num(Math.round(s.total_miles))} miles</strong> so far.</span>`;
   document.getElementById('t-count-lbl').textContent = isRun ? 'runs' : 'rides';
   document.getElementById('t-extra-lbl').textContent = isRun ? 'races' : 'longest ride, mi';
   countUp(document.getElementById('t-count'), count);
