@@ -166,6 +166,37 @@
     }
     .bib-meta b { display:block; color:var(--bib-ink); font-weight:600; font-size:.88rem; }
     .bib a { color:var(--band); font-weight:600; }
+    .bib.has-course { cursor:default; }
+    .bib-hint { display:none; margin-top:.35rem; font-size:.75rem; color:var(--band); font-weight:600; }
+    @media (hover:none) { .bib-hint { display:block; } }
+
+    /* course card: the bib's back side, shown on hover / focus / tap */
+    .bib-course {
+      position:absolute; inset:0; z-index:2;
+      background-color:var(--band); color:#fff;
+      background-image:
+        radial-gradient(circle at 12px 12px, var(--paper) 4px, rgba(0,0,0,.25) 4.5px, transparent 5.5px),
+        radial-gradient(circle at calc(100% - 12px) 12px, var(--paper) 4px, rgba(0,0,0,.25) 4.5px, transparent 5.5px),
+        radial-gradient(circle at 12px calc(100% - 12px), var(--paper) 4px, rgba(0,0,0,.25) 4.5px, transparent 5.5px),
+        radial-gradient(circle at calc(100% - 12px) calc(100% - 12px), var(--paper) 4px, rgba(0,0,0,.25) 4.5px, transparent 5.5px);
+      display:flex; flex-direction:column; justify-content:center; gap:.9rem;
+      padding:2rem 1rem; text-align:center;
+      clip-path:inset(100% 0 0 0); transition:clip-path .35s cubic-bezier(.2,.8,.2,1);
+    }
+    .bib.has-course:hover .bib-course,
+    .bib.has-course:focus .bib-course,
+    .bib.has-course:focus-within .bib-course { clip-path:inset(0 0 0 0); }
+    .bib.has-course:focus-visible { outline:2px solid var(--ink); outline-offset:3px; }
+    @media (prefers-reduced-motion: reduce) { .bib-course { transition:none; } }
+    .bc-type {
+      align-self:center; font-weight:700; font-size:.8rem;
+      border:1.5px solid rgba(255,255,255,.85); border-radius:999px; padding:.15rem .7rem;
+    }
+    .bc-stat { display:flex; flex-direction:column; align-items:center; line-height:1; }
+    .bc-lbl { font-size:.78rem; font-weight:600; opacity:.85; margin-bottom:.25rem; }
+    .bc-val { font-family:var(--display); font-weight:900; font-size:clamp(2.4rem,4vw,2.9rem); line-height:.95; }
+    .bc-sub { font-size:.8rem; font-weight:600; opacity:.85; margin-top:.2rem; }
+    .bc-note { font-size:.8rem; line-height:1.35; opacity:.92; max-width:22ch; align-self:center; }
 
     /* season timeline */
     .season-line { position:relative; height:86px; margin:0 0 2.5rem; }
@@ -576,22 +607,28 @@
 // RACES — edit this list to change the countdowns.
 // `start` must include the Pacific offset (-08:00 in winter, -07:00 in summer).
 // Leave the time at 00:00 when the start time isn't announced yet.
+// `course` is what the bib shows on hover/tap (approximate, from published course data).
 // ═══════════════════════════════════════════════════════════════
 const RACES = [
   { name:'Lord Hill Trail Run', event:'20 Miler', start:'2027-02-20T00:00:00-08:00', startKnown:false,
     place:'Lord Hill Regional Park, Snohomish', band:'#2F5D3A', short:'Lord Hill',
+    course:{ type:'Trail run', distance:'20 mi', elevLabel:'Elevation gain', elev:'~3,400 ft', note:'Two laps of the 10-mile loop, up “the hill” each time' },
     url:'https://ultrasignup.com/register.aspx?dtid=68484' },
   { name:'Ancient Lakes Trail Run', event:'25K', start:'2027-04-10T00:00:00-07:00', startKnown:false,
     place:'Quincy, in the Columbia Basin', band:'#B07D24', short:'Ancient Lakes',
+    course:{ type:'Trail run', distance:'25 km', distanceSub:'15.5 mi', elevLabel:'Elevation gain', elev:'~2,200 ft', note:'Desert singletrack past lakes, a waterfall and the Columbia' },
     url:'https://ultrasignup.com/register.aspx?did=138661' },
   { name:'Seattle to Portland', event:'One-day ride, 206 mi', start:'2027-07-10T00:00:00-07:00', startKnown:false, kind:'ride',
     place:'Seattle to Portland in a single day', band:'#2C5F8A', short:'STP',
+    course:{ type:'Ride', distance:'206 mi', elevLabel:'Elevation gain', elev:'~5,100 ft', note:'One day, one way, Seattle to Portland' },
     url:'https://cascade.org/STP' },
   { name:"Jack & Jill's Downhill", event:'Marathon', start:'2027-07-24T06:00:00-07:00', startKnown:true,
     place:'Hyak to North Bend, through the Snoqualmie Tunnel', band:'#1F6A72', short:'Jack & Jill',
+    course:{ type:'Run, rail trail', distance:'26.2 mi', elevLabel:'Elevation loss', elev:'~1,300 ft', note:'Almost no climbing, about 1,000 ft net downhill' },
     url:'https://jackjillmarathon.com/' },
   { name:'Seattle Marathon', event:'Full marathon', start:'2027-11-28T07:00:00-08:00', startKnown:true,
     place:'Seattle, over Thanksgiving weekend', band:'#C62F2B', short:'Seattle',
+    course:{ type:'Road run', distance:'26.2 mi', elevLabel:'Elevation gain', elev:'~800 ft', note:'Rolling city course with bridge climbs' },
     url:'https://raceroster.com/events/2027/166709/2027-uw-medicine-seattle-marathon-and-half-marathon' },
 ];
 
@@ -737,12 +774,21 @@ function bibHTML(r, opts={}){
     numTxt = '✓'; unit = 'Finished';
     if (res) clock = `<a href="${esc(res.strava_url)}" target="_blank" rel="noopener">${esc(res.time_formatted)} on Strava</a>`;
   }
-  return `<article class="bib" style="--band:${r.band}" aria-label="${esc(r.name)} ${esc(r.event)}: ${numTxt} ${unit}">
+  const c = r.course;
+  const back = c ? `<div class="bib-course" aria-hidden="true">
+      <div class="bc-type">${esc(c.type)}</div>
+      <div class="bc-stat"><span class="bc-lbl">Distance</span><span class="bc-val">${esc(c.distance)}</span>${c.distanceSub?`<span class="bc-sub">${esc(c.distanceSub)}</span>`:''}</div>
+      <div class="bc-stat"><span class="bc-lbl">${esc(c.elevLabel)}</span><span class="bc-val">${esc(c.elev)}</span></div>
+      <p class="bc-note">${esc(c.note)}</p>
+    </div>` : '';
+  const courseTxt = c ? ` ${c.type}, ${c.distance}${c.distanceSub?` (${c.distanceSub})`:''}, ${c.elevLabel.toLowerCase()} ${c.elev}.` : '';
+  return `<article class="bib${c?' has-course':''}" style="--band:${r.band}" ${c?'tabindex="0"':''} aria-label="${esc(r.name)} ${esc(r.event)}: ${numTxt} ${unit}.${esc(courseTxt)}">
     <div class="bib-band">${esc(r.name)}</div>
     <div class="bib-num">${numTxt}</div>
     <div class="bib-unit">${unit}</div>
     <div class="bib-clock">${clock}</div>
-    <div class="bib-meta"><b>${esc(r.event)}, ${dateTxt}${timeTxt}</b>${esc(r.place)}</div>
+    <div class="bib-meta"><b>${esc(r.event)}, ${dateTxt}${timeTxt}</b>${esc(r.place)}${c?'<span class="bib-hint">Tap for course details</span>':''}</div>
+    ${back}
   </article>`;
 }
 
