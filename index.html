@@ -4,1636 +4,1140 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Shubham Patel · Running</title>
-  <meta name="description" content="11 years. 5,000+ miles. This is what consistency looks like.">
+  <meta name="description" content="Eleven years of running in Seattle, logged on Strava, and the races coming up next.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;1,700;1,800&family=Space+Grotesk:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800;900&family=Libre+Franklin:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   <style>
+    /* ═══ TOKENS ═══════════════════════════════════════════════
+       Fog paper, fir ink, moss for runs, lake for rides,
+       bib red reserved for races. */
     :root {
-      --bg:          #0A0E15;
-      --surface:     #111827;
-      --surface2:    #1C2333;
-      --border:      #2A3344;
-      --run:         #22C55E;
-      --run-glow:    rgba(34,197,94,0.18);
-      --run-dim:     rgba(34,197,94,0.07);
-      --ride:        #3B82F6;
-      --ride-glow:   rgba(59,130,246,0.18);
-      --ride-dim:    rgba(59,130,246,0.07);
-      --amber:       #F59E0B;
-      --amber-dim:   rgba(245,158,11,0.1);
-      --orange:      #F97316;
-      --orange-dim:  rgba(249,115,22,0.08);
-      --accent:      var(--run);
-      --accent-glow: var(--run-glow);
-      --accent-dim:  var(--run-dim);
-      --text:        #E2E8F0;
-      --text-muted:  #64748B;
-      --text-subtle: #2D3748;
-      --serif:  'Playfair Display', Georgia, serif;
-      --sans:   'Space Grotesk', sans-serif;
-      --body:   'Inter', sans-serif;
-      --mono:   'IBM Plex Mono', monospace;
-      --r:  12px;
-      --r-sm: 8px;
+      --paper:   #EEF1EC;
+      --paper-2: #E2E7E1;
+      --tyvek:   #FBFCFA;
+      --ink:     #17241F;
+      --ink-2:   #46554F;
+      --ink-3:   #7A8882;
+      --rule:    #C9D2CB;
+      --moss:    #3F6B45;
+      --moss-2:  #A9C4A6;
+      --lake:    #2C5F8A;
+      --lake-2:  #A7C0D6;
+      --ochre:   #B07D24;
+      --bib:     #C62F2B;
+      --accent:   var(--moss);
+      --accent-2: var(--moss-2);
+      --display: 'Big Shoulders Display', 'Arial Narrow', 'Roboto Condensed', 'Liberation Sans Narrow', sans-serif;
+      --text:    'Libre Franklin', 'Helvetica Neue', Arial, sans-serif;
+      --wrap: 1180px;
+      --gutter: clamp(1.1rem, 4vw, 2.5rem);
     }
-    body.ride-mode {
-      --accent: var(--ride);
-      --accent-glow: var(--ride-glow);
-      --accent-dim: var(--ride-dim);
-    }
-    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
-    html { scroll-behavior:smooth; }
-    body {
-      background: var(--bg); color: var(--text);
-      font-family: var(--body); line-height:1.6;
-      -webkit-font-smoothing: antialiased; overflow-x:hidden;
-    }
+    body.ride-mode { --accent: var(--lake); --accent-2: var(--lake-2); }
 
-    /* ── LOADING ── */
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior:smooth; scroll-padding-top:72px; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } }
+    body {
+      background:var(--paper); color:var(--ink);
+      font-family:var(--text); font-size:1rem; line-height:1.55;
+      -webkit-font-smoothing:antialiased; overflow-x:hidden;
+      font-variant-numeric: tabular-nums;
+    }
+    a { color:inherit; }
+    :focus-visible { outline:2px solid var(--accent); outline-offset:3px; border-radius:2px; }
+    img { display:block; max-width:100%; }
+    .wrap { max-width:var(--wrap); margin:0 auto; padding:0 var(--gutter); }
+
+    /* ═══ LOADING ═══ */
     #loading {
-      position:fixed; inset:0; background:var(--bg);
+      position:fixed; inset:0; background:var(--paper); z-index:200;
       display:flex; align-items:center; justify-content:center;
-      z-index:200; transition:opacity .5s ease;
-      flex-direction:column; gap:1rem;
+      font-family:var(--display); font-weight:800; font-size:1.4rem; color:var(--ink-3);
+      transition:opacity .4s ease;
     }
     #loading.out { opacity:0; pointer-events:none; }
-    .spinner {
-      width:32px; height:32px; border:2.5px solid var(--border);
-      border-top-color:var(--run); border-radius:50%;
-      animation:spin .7s linear infinite;
-    }
-    .loading-text { font-family:var(--mono); font-size:.7rem; color:var(--text-muted); letter-spacing:.1em; }
-    @keyframes spin { to { transform:rotate(360deg); } }
 
-    /* ── NAV ── */
-    nav {
+    /* ═══ NAV ═══ */
+    .nav {
       position:sticky; top:0; z-index:100;
-      background:rgba(10,14,21,.9); backdrop-filter:blur(16px);
-      border-bottom:1px solid var(--border);
-      height:54px; padding:0 2rem;
-      display:flex; align-items:center; justify-content:space-between;
+      background:rgba(238,241,236,.88); backdrop-filter:blur(12px);
+      border-bottom:1px solid var(--rule);
     }
-    .nav-logo {
-      font-family:var(--sans); font-weight:800; font-size:.9rem;
-      color:var(--text); text-decoration:none; letter-spacing:-.03em;
+    .nav .wrap { height:60px; display:flex; align-items:center; gap:2rem; }
+    .wordmark {
+      font-family:var(--display); font-weight:900; font-size:1.45rem;
+      text-decoration:none; letter-spacing:.01em; line-height:1;
     }
-    .nav-logo em { color:var(--accent); font-style:normal; transition:color .3s; }
-    .nav-center { display:flex; gap:1.5rem; }
-    .nav-center a {
-      color:var(--text-muted); text-decoration:none; font-size:.82rem;
-      font-weight:500; transition:color .2s;
+    .nav-links { display:flex; gap:1.4rem; margin-right:auto; }
+    .nav-links a { text-decoration:none; font-size:.9rem; color:var(--ink-2); font-weight:500; }
+    .nav-links a:hover { color:var(--ink); text-decoration:underline; text-underline-offset:4px; }
+    .toggle {
+      display:inline-flex; border:1.5px solid var(--ink); border-radius:999px; padding:2px;
     }
-    .nav-center a:hover { color:var(--text); }
-    .nav-right { display:flex; align-items:center; gap:.75rem; }
-    .last-run-pill {
-      display:flex; align-items:center; gap:.4rem;
-      font-family:var(--mono); font-size:.68rem; color:var(--text-muted);
-      background:var(--surface); border:1px solid var(--border);
-      border-radius:20px; padding:.2rem .65rem;
+    .toggle button {
+      font:600 .85rem var(--text); border:0; background:transparent; color:var(--ink);
+      padding:.3rem .9rem; border-radius:999px; cursor:pointer;
     }
-    .live-dot {
-      width:6px; height:6px; border-radius:50%; background:var(--accent);
-      animation:pulse 2s ease infinite; transition:background .3s;
+    .toggle button[aria-pressed="true"] { background:var(--ink); color:var(--paper); }
+
+    /* ═══ HERO ═══ */
+    .hero { padding:clamp(2.5rem,6vw,4.5rem) 0 clamp(3rem,6vw,4.5rem); }
+    .hero .wrap { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr); gap:clamp(2rem,5vw,4.5rem); align-items:center; }
+    .hero h1 {
+      font-family:var(--display); font-weight:900; text-transform:uppercase;
+      font-size:clamp(4.2rem, 11vw, 9.5rem); line-height:.82; letter-spacing:-.005em;
+      margin-bottom:1.6rem;
     }
-    @keyframes pulse {
-      0%,100% { opacity:1; } 50% { opacity:.3; }
+    .lede { font-size:clamp(1.05rem,1.6vw,1.25rem); max-width:34ch; color:var(--ink-2); margin-bottom:2rem; }
+    .lede strong { color:var(--ink); font-weight:600; }
+    .tally { display:flex; flex-wrap:wrap; gap:0; border-top:2px solid var(--ink); max-width:560px; }
+    .tally div { flex:1 1 0; min-width:110px; padding:.8rem 1rem .2rem 0; }
+    .tally dt { font-size:.85rem; color:var(--ink-2); order:2; }
+    .tally dd { font-family:var(--display); font-weight:800; font-size:2.4rem; line-height:1; color:var(--accent); }
+    .tally div { display:flex; flex-direction:column-reverse; }
+    .latest { margin-top:1.6rem; font-size:.92rem; color:var(--ink-2); }
+    .latest a { color:var(--ink); font-weight:600; text-underline-offset:3px; }
+    .latest::before {
+      content:''; display:inline-block; width:8px; height:8px; border-radius:50%;
+      background:var(--accent); margin-right:.55rem; vertical-align:1px;
     }
 
-    /* ── MODE TOGGLE ── */
-    .mode-toggle {
-      display:flex; background:var(--surface);
-      border:1px solid var(--border); border-radius:24px; padding:3px; gap:2px;
-    }
-    .mode-btn {
-      display:flex; align-items:center; gap:.35rem;
-      padding:.3rem .8rem; border-radius:20px; border:none;
-      font-size:.78rem; font-weight:600; font-family:var(--body);
-      cursor:pointer; transition:all .2s; color:var(--text-muted);
-      background:transparent;
-    }
-    .mode-btn svg { width:13px; height:13px; flex-shrink:0; }
-    .mode-btn.run-on  { background:var(--run); color:#000; }
-    .mode-btn.ride-on { background:var(--ride); color:#fff; }
-
-    /* ── HERO ── */
-    .hero {
-      min-height:100vh; display:flex; align-items:center; justify-content:center;
-      padding:5rem 2rem 4rem; position:relative; overflow:hidden;
-      --mx:50%; --my:40%;
-      background-image: url('https://pateltales-photography.s3.us-east-2.amazonaws.com/shubpate-run/RUNTHEGREEN-251_websize%20(1).jpg');
-      background-size: cover;
-      background-position: center 30%;
-      background-repeat: no-repeat;
-    }
-    .hero-bg-overlay {
-      position:absolute; inset:0; pointer-events:none;
-      background: linear-gradient(
-        to bottom,
-        rgba(10,14,21,0.70) 0%,
-        rgba(10,14,21,0.50) 40%,
-        rgba(10,14,21,0.85) 100%
-      );
-    }
-    .hero-glow {
-      position:absolute; inset:0; pointer-events:none;
-      background:radial-gradient(ellipse 60% 50% at var(--mx) var(--my), var(--accent-glow) 0%, transparent 70%);
-      transition:background .4s;
-    }
-    .hero-grid-lines {
-      position:absolute; inset:0; pointer-events:none; opacity:.025;
-      background-image:
-        linear-gradient(var(--text) 1px, transparent 1px),
-        linear-gradient(90deg, var(--text) 1px, transparent 1px);
-      background-size:60px 60px;
-    }
-    .hero-inner {
-      max-width:880px; width:100%;
-      display:grid; grid-template-columns:1fr auto; gap:4rem; align-items:center;
-      position:relative; z-index:1;
-    }
-    .hero-left {}
-    .hero-tag {
-      font-family:var(--mono); font-size:.68rem; color:var(--accent);
-      text-transform:uppercase; letter-spacing:.14em;
-      display:flex; align-items:center; gap:.5rem; margin-bottom:1.25rem;
-      transition:color .3s;
-    }
-    .hero-tag::before { content:''; display:block; width:24px; height:1px; background:var(--accent); }
-    .hero-statement {
-      font-family:var(--serif); font-style:italic;
-      font-size:clamp(2rem, 4.5vw, 3.4rem); font-weight:700;
-      line-height:1.18; letter-spacing:-.02em;
-      color:var(--text); margin-bottom:1.5rem;
-    }
-    .hero-statement span { color:var(--accent); font-style:normal; transition:color .3s; }
-    .hero-meta {
-      font-size:.95rem; color:var(--text-muted); margin-bottom:2.5rem; line-height:1.8;
-    }
-    .hero-meta strong { color:var(--text); font-weight:600; }
-    .hero-toggle-row { margin-bottom:2rem; }
-    .hero-stats-grid {
-      display:grid; grid-template-columns:repeat(2,1fr); gap:1px;
-      background:var(--border); border-radius:var(--r); overflow:hidden;
-      border:1px solid var(--border);
-    }
-    .h-stat { background:var(--surface); padding:1.1rem 1rem; }
-    .h-stat-val {
-      font-family:var(--mono); font-size:1.5rem; font-weight:500;
-      color:var(--accent); display:block; line-height:1;
-      font-variant-numeric:tabular-nums; transition:color .3s;
-    }
-    .h-stat-lbl {
-      font-size:.68rem; color:var(--text-muted); text-transform:uppercase;
-      letter-spacing:.09em; margin-top:.25rem; display:block;
-    }
-    .hero-right { display:flex; flex-direction:column; align-items:center; gap:1.25rem; }
+    .hero-figure { position:relative; }
     .hero-photo {
-      width:140px; height:140px; border-radius:50%; object-fit:cover;
-      border:2px solid var(--accent); transition:border-color .3s;
-      box-shadow:0 0 0 6px var(--accent-dim), 0 0 40px var(--accent-glow);
+      width:100%; aspect-ratio:4/5; object-fit:cover; object-position:center 35%; border-radius:6px;
+      background:var(--paper-2);
     }
-    .hero-location {
-      font-family:var(--mono); font-size:.7rem; color:var(--text-muted);
-      display:flex; align-items:center; gap:.35rem;
+    .hero-figure .bib {
+      position:absolute; left:-2.2rem; bottom:-2.2rem; width:min(250px,62%);
+      transform:rotate(-4deg); box-shadow:0 14px 30px -12px rgba(23,36,31,.45);
+      animation:pin .7s cubic-bezier(.2,1.3,.4,1) .25s both;
     }
-    .hero-location::before { content:'📍'; font-size:.8rem; }
+    @keyframes pin {
+      from { transform:translateY(-40px) rotate(-12deg); opacity:0; }
+      to   { transform:rotate(-4deg); opacity:1; }
+    }
+    @media (prefers-reduced-motion: reduce) { .hero-figure .bib { animation:none; } }
 
-    /* ── PHOTO DIVIDER ── */
-    .photo-divider {
-      width:100%; height:480px; position:relative; overflow:hidden;
+    /* ═══ SECTIONS ═══ */
+    section { padding:clamp(3rem,7vw,5.5rem) 0; }
+    section + section { border-top:1px solid var(--rule); }
+    .sec-head { display:flex; justify-content:space-between; align-items:flex-end; gap:1.5rem; flex-wrap:wrap; margin-bottom:2.2rem; }
+    h2 {
+      font-family:var(--display); font-weight:800; text-transform:uppercase;
+      font-size:clamp(2.2rem,4.6vw,3.6rem); line-height:.9;
     }
-    .photo-divider img {
-      width:100%; height:100%; object-fit:cover; object-position:center 40%;
-      filter:brightness(.75) saturate(.85);
-      display:block;
-    }
-    .photo-divider-overlay {
-      position:absolute; inset:0;
-      background: linear-gradient(
-        to bottom,
-        rgba(10,14,21,0.55) 0%,
-        rgba(10,14,21,0.1) 40%,
-        rgba(10,14,21,0.55) 100%
-      );
-    }
-    .photo-divider-label {
-      position:absolute; bottom:2rem; left:50%; transform:translateX(-50%);
-      font-family:var(--mono); font-size:.68rem; color:rgba(255,255,255,.55);
-      letter-spacing:.16em; text-transform:uppercase; white-space:nowrap;
-    }
-    @media(max-width:700px) { .photo-divider { height:280px; } }
+    .sec-note { color:var(--ink-2); max-width:46ch; font-size:.95rem; }
 
-    /* ── SECTIONS ── */
-    .section { padding:5rem 2rem; max-width:1200px; margin:0 auto; }
-    .section-label {
-      font-family:var(--mono); font-size:.68rem; color:var(--accent);
-      text-transform:uppercase; letter-spacing:.14em; margin-bottom:.4rem;
-      transition:color .3s;
+    /* ═══ RACE BIB ═══ */
+    .bib {
+      --band: var(--bib);
+      position:relative; background:var(--tyvek); color:var(--ink);
+      border-radius:5px; overflow:hidden;
+      border:1px solid rgba(23,36,31,.12);
+      /* four safety-pin holes */
+      background-image:
+        radial-gradient(circle at 12px 12px, var(--paper) 4px, rgba(23,36,31,.25) 4.5px, transparent 5.5px),
+        radial-gradient(circle at calc(100% - 12px) 12px, var(--paper) 4px, rgba(23,36,31,.25) 4.5px, transparent 5.5px),
+        radial-gradient(circle at 12px calc(100% - 12px), var(--paper) 4px, rgba(23,36,31,.25) 4.5px, transparent 5.5px),
+        radial-gradient(circle at calc(100% - 12px) calc(100% - 12px), var(--paper) 4px, rgba(23,36,31,.25) 4.5px, transparent 5.5px);
+      text-align:center; display:flex; flex-direction:column;
     }
-    .section-title {
-      font-family:var(--sans); font-size:clamp(1.4rem,2.5vw,1.9rem);
-      font-weight:700; letter-spacing:-.03em; margin-bottom:2rem;
+    .bib-band {
+      background:var(--band); color:#fff; margin-top:26px;
+      font-family:var(--display); font-weight:800; text-transform:uppercase;
+      font-size:1.05rem; letter-spacing:.04em; padding:.35rem .75rem; line-height:1.15;
     }
+    .bib-num {
+      font-family:var(--display); font-weight:900; line-height:.85;
+      font-size:clamp(5rem,9vw,6.6rem); padding:.9rem .5rem .1rem; letter-spacing:-.01em;
+    }
+    .bib-unit { font-weight:600; font-size:.9rem; }
+    .bib-clock { font-size:.85rem; color:var(--ink-2); margin-top:.15rem; min-height:1.3em; }
+    .bib-meta {
+      margin-top:auto; padding:.9rem 1rem 1.9rem; font-size:.82rem; color:var(--ink-2); line-height:1.4;
+    }
+    .bib-meta b { display:block; color:var(--ink); font-weight:600; font-size:.88rem; }
+    .bib a { color:var(--band); font-weight:600; }
 
-    /* ── FUN FACTS ── */
-    .facts-strip {
-      background:var(--surface); border-top:1px solid var(--border);
-      border-bottom:1px solid var(--border); padding:2.5rem 2rem;
-      overflow-x:auto;
+    /* season timeline */
+    .season-line { position:relative; height:64px; margin:0 0 2.5rem; }
+    .season-track { position:absolute; left:0; right:0; top:30px; height:3px; background:var(--ink); border-radius:2px; }
+    .season-month {
+      position:absolute; top:40px; transform:translateX(-50%);
+      font-size:.75rem; color:var(--ink-3);
     }
-    .facts-inner {
-      max-width:1200px; margin:0 auto;
-      display:grid; grid-template-columns:repeat(4,1fr); gap:1px;
-      background:var(--border); border:1px solid var(--border);
-      border-radius:var(--r); overflow:hidden;
+    .season-month::before {
+      content:''; position:absolute; left:50%; top:-12px; width:1px; height:8px; background:var(--ink-3);
     }
-    .fact-card { background:var(--surface); padding:1.5rem; }
-    .fact-num {
-      font-family:var(--mono); font-size:2rem; font-weight:500;
-      color:var(--run); line-height:1; display:block; margin-bottom:.3rem;
-      font-variant-numeric:tabular-nums;
+    .season-flag {
+      position:absolute; top:0; transform:translateX(-50%);
+      display:flex; flex-direction:column; align-items:center;
     }
-    .fact-unit { font-size:.75rem; color:var(--text-muted); font-family:var(--mono); }
-    .fact-desc { font-size:.82rem; color:var(--text); margin-top:.5rem; line-height:1.4; }
+    .season-flag span {
+      font-family:var(--display); font-weight:800; font-size:.95rem; line-height:1;
+      background:var(--band); color:#fff; padding:.2rem .4rem; border-radius:3px; white-space:nowrap;
+    }
+    .season-flag i { width:2px; height:14px; background:var(--band); }
+    .season-flag b { width:11px; height:11px; border-radius:50%; background:var(--band); border:2px solid var(--paper); margin-top:-2px; }
+    .season-today {
+      position:absolute; top:22px; transform:translateX(-50%);
+      width:19px; height:19px; border-radius:50%; background:var(--accent);
+      border:3px solid var(--paper); box-shadow:0 0 0 2px var(--accent);
+    }
+    .season-today em {
+      position:absolute; top:24px; left:50%; transform:translateX(-50%);
+      font-style:normal; font-size:.75rem; font-weight:700; color:var(--accent); white-space:nowrap;
+    }
+    .bibs { display:grid; grid-template-columns:repeat(4,1fr); gap:1.25rem; }
 
-    /* ── PRs ── */
-    .prs-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; }
-    .pr-card {
-      background:var(--surface); border:1px solid var(--border);
-      border-radius:var(--r); padding:1.5rem; position:relative; overflow:hidden;
-      transition:border-color .2s, transform .2s;
-      cursor:default;
-    }
-    .pr-card:hover { border-color:var(--accent); transform:translateY(-3px); }
-    .pr-card::after {
-      content:''; position:absolute; top:0; left:0; right:0; height:2px;
-      background:linear-gradient(90deg, var(--accent), transparent);
-    }
-    .pr-dist { font-family:var(--mono); font-size:.65rem; color:var(--accent); text-transform:uppercase; letter-spacing:.1em; margin-bottom:.75rem; }
-    .pr-time { font-family:var(--sans); font-size:1.9rem; font-weight:700; letter-spacing:-.03em; line-height:1; margin-bottom:.4rem; }
-    .pr-date { font-size:.73rem; color:var(--text-muted); }
-    .pr-name { font-size:.75rem; color:var(--text-muted); margin-top:.35rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    /* ═══ NUMBERS ═══ */
+    .facts { display:grid; grid-template-columns:repeat(4,1fr); }
+    .fact { padding:0 1.5rem 0 0; }
+    .fact + .fact { border-left:1px solid var(--rule); padding-left:1.5rem; }
+    .fact-num { font-family:var(--display); font-weight:900; font-size:clamp(2.8rem,5vw,4rem); line-height:.95; color:var(--accent); }
+    .fact p { margin-top:.5rem; font-size:.95rem; color:var(--ink-2); max-width:24ch; }
+    .fact p strong { color:var(--ink); font-weight:600; }
 
-    /* ── PROGRESS CHARTS ── */
-    .chart-section { padding:5rem 2rem; max-width:1200px; margin:0 auto; }
-    .chart-top-row { display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:1.5rem; flex-wrap:wrap; gap:1rem; }
-    .period-tabs { display:flex; gap:.35rem; }
-    .period-tab {
-      font-family:var(--mono); font-size:.72rem; text-transform:uppercase;
-      letter-spacing:.08em; padding:.35rem .75rem; border-radius:var(--r-sm);
-      border:1px solid var(--border); background:transparent; color:var(--text-muted);
-      cursor:pointer; transition:all .18s;
+    /* ═══ RESULTS (PRs) ═══ */
+    .results { width:100%; border-collapse:collapse; }
+    .results th {
+      text-align:left; font-size:.82rem; font-weight:500; color:var(--ink-2);
+      padding:0 1rem .6rem 0; border-bottom:2px solid var(--ink);
     }
-    .period-tab:hover { border-color:var(--accent); color:var(--text); }
-    .period-tab.active { background:var(--accent); color:#000; border-color:var(--accent); font-weight:600; }
-    body.ride-mode .period-tab.active { color:#fff; }
-    .charts-row { display:grid; grid-template-columns:2fr 1fr; gap:1.25rem; }
-    .charts-row-wide { display:grid; grid-template-columns:3fr 2fr; gap:1.25rem; }
-    .chart-full { width:100%; }
-    .charts-block { display:flex; flex-direction:column; gap:1.25rem; }
-    .chart-card {
-      background:var(--surface); border:1px solid var(--border);
-      border-radius:var(--r); padding:1.5rem;
-    }
-    .chart-title {
-      font-family:var(--mono); font-size:.65rem; color:var(--text-muted);
-      text-transform:uppercase; letter-spacing:.1em; margin-bottom:1.25rem;
-    }
-    .chart-subtitle { font-size:.8rem; color:var(--text-muted); margin-bottom:1rem; }
+    .results td { padding:1rem 1rem 1rem 0; border-bottom:1px solid var(--rule); vertical-align:baseline; }
+    .results .r-dist { font-weight:600; width:24%; }
+    .results td.r-time { font-family:var(--display); font-weight:800; font-size:clamp(2rem,4vw,2.8rem); line-height:1; width:22%; }
+    .results .r-date { color:var(--ink-2); font-size:.92rem; width:18%; white-space:nowrap; }
+    .results .r-name { color:var(--ink-2); font-size:.92rem; }
+    .results .r-name a { color:var(--ink); text-underline-offset:3px; }
 
-    /* ── CALENDAR ── */
-    .cal-wrap {
-      background:var(--surface); border:1px solid var(--border);
-      border-radius:var(--r); padding:2rem; overflow-x:auto;
+    /* ═══ PHOTOS ═══ */
+    .photos { columns:3 280px; column-gap:1rem; }
+    .photo {
+      break-inside:avoid; margin:0 0 1rem; cursor:zoom-in; background:none; border:0;
+      display:block; width:100%; text-align:left; font:inherit; color:inherit;
     }
-    .cal-months { display:flex; margin-bottom:6px; padding-left:28px; }
-    .cal-month-lbl { font-family:var(--mono); font-size:.65rem; color:var(--text-muted); flex-shrink:0; }
-    .cal-grid { display:flex; align-items:flex-start; }
-    .cal-day-col { display:flex; flex-direction:column; gap:3px; margin-right:6px; flex-shrink:0; }
-    .cal-day-lbl { font-family:var(--mono); font-size:.6rem; color:var(--text-muted); height:12px; line-height:12px; width:22px; text-align:right; }
+    .photo img { width:100%; height:auto; border-radius:4px; background:var(--paper-2); min-height:120px; }
+    .photo figcaption { font-size:.85rem; color:var(--ink-2); padding:.45rem 0 0; }
+
+    #lightbox {
+      position:fixed; inset:0; z-index:500; background:rgba(16,24,20,.94);
+      display:none; align-items:center; justify-content:center; padding:2rem;
+    }
+    #lightbox.open { display:flex; }
+    #lightbox img { max-width:92vw; max-height:84vh; object-fit:contain; border-radius:4px; }
+    #lightbox-caption { position:absolute; bottom:1.4rem; left:0; right:0; text-align:center; color:#DDE3DE; font-size:.9rem; }
+    .lb-btn {
+      position:absolute; background:transparent; color:#fff; border:1.5px solid rgba(255,255,255,.5);
+      width:44px; height:44px; border-radius:50%; font-size:1.1rem; cursor:pointer;
+    }
+    .lb-btn:hover { background:rgba(255,255,255,.12); }
+    #lightbox-close { top:1.2rem; right:1.2rem; }
+    #lightbox-prev { left:1.2rem; top:50%; transform:translateY(-50%); }
+    #lightbox-next { right:1.2rem; top:50%; transform:translateY(-50%); }
+
+    /* ═══ TRAINING ═══ */
+    .tabs { display:inline-flex; border:1.5px solid var(--ink); border-radius:999px; padding:2px; }
+    .tabs button {
+      font:600 .82rem var(--text); border:0; background:transparent; color:var(--ink);
+      padding:.3rem .85rem; border-radius:999px; cursor:pointer;
+    }
+    .tabs button[aria-pressed="true"] { background:var(--ink); color:var(--paper); }
+    .panels { display:grid; grid-template-columns:repeat(12,1fr); gap:1.25rem; }
+    .panel { background:var(--tyvek); border:1px solid var(--rule); border-radius:6px; padding:1.3rem 1.4rem 1.2rem; grid-column:span 12; }
+    .panel.w7 { grid-column:span 7; }
+    .panel.w5 { grid-column:span 5; }
+    .panel h3 { font-size:1rem; font-weight:600; }
+    .panel .sub { font-size:.85rem; color:var(--ink-2); margin-bottom:1rem; }
+    .panel-top { display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap; align-items:flex-start; }
+    .key { display:flex; gap:1rem; font-size:.8rem; color:var(--ink-2); }
+    .key span { display:inline-flex; align-items:center; gap:.4rem; }
+    .key i { display:inline-block; width:12px; height:12px; border-radius:2px; }
+    .chart-box { position:relative; }
+
+    /* ═══ CALENDAR ═══ */
+    .cal { overflow-x:auto; padding-bottom:.5rem; }
+    .cal-inner { width:max-content; }
+    .cal-months { display:flex; padding-left:30px; height:18px; }
+    .cal-month { font-size:.72rem; color:var(--ink-2); flex-shrink:0; }
+    .cal-body { display:flex; }
+    .cal-days { display:flex; flex-direction:column; gap:3px; margin-right:6px; }
+    .cal-days div { font-size:.68rem; color:var(--ink-3); height:12px; line-height:12px; width:24px; text-align:right; }
     .cal-weeks { display:flex; gap:3px; }
     .cal-week { display:flex; flex-direction:column; gap:3px; }
-    .cal-cell {
-      width:12px; height:12px; border-radius:2px;
-      background:var(--surface2); cursor:default; transition:opacity .1s;
-    }
-    .cal-cell.has-act { cursor:pointer; }
-    .cal-cell.has-act:hover { opacity:.75; }
-    .cal-cell[data-type="run"][data-level="1"] { background:#0a2e1a; }
-    .cal-cell[data-type="run"][data-level="2"] { background:#0f4023; }
-    .cal-cell[data-type="run"][data-level="3"] { background:#166534; }
-    .cal-cell[data-type="run"][data-level="4"] { background:#16a34a; }
-    .cal-cell[data-type="run"][data-level="5"] { background:#22c55e; }
-    .cal-cell[data-type="ride"][data-level="1"] { background:#1e3a5f; }
-    .cal-cell[data-type="ride"][data-level="2"] { background:#1e40af; opacity:.6; }
-    .cal-cell[data-type="ride"][data-level="3"] { background:#2563eb; opacity:.75; }
-    .cal-cell[data-type="ride"][data-level="4"] { background:#3b82f6; opacity:.9; }
-    .cal-cell[data-type="ride"][data-level="5"] { background:#3b82f6; }
-    .cal-cell[data-type="both"] { background:linear-gradient(135deg, #22c55e 50%, #3b82f6 50%); }
-    .cal-cell.is-race { outline:1.5px solid var(--orange); outline-offset:-1px; }
-    .cal-legend { display:flex; align-items:center; gap:4px; margin-top:12px; font-family:var(--mono); font-size:.65rem; color:var(--text-muted); flex-wrap:wrap; }
-    .cal-lc { width:12px; height:12px; border-radius:2px; flex-shrink:0; }
-    .cal-legend-sep { width:1px; height:12px; background:var(--border); margin:0 6px; }
+    .cell { width:12px; height:12px; border-radius:2px; background:var(--paper-2); }
+    .cell.on { cursor:pointer; }
+    .cell[data-t="run"][data-l="1"] { background:#CFDDCD; }
+    .cell[data-t="run"][data-l="2"] { background:#A9C4A6; }
+    .cell[data-t="run"][data-l="3"] { background:#7DA27D; }
+    .cell[data-t="run"][data-l="4"] { background:#5A865D; }
+    .cell[data-t="run"][data-l="5"] { background:#3F6B45; }
+    .cell[data-t="ride"][data-l="1"] { background:#CEDBE7; }
+    .cell[data-t="ride"][data-l="2"] { background:#A7C0D6; }
+    .cell[data-t="ride"][data-l="3"] { background:#7499BA; }
+    .cell[data-t="ride"][data-l="4"] { background:#4C7BA3; }
+    .cell[data-t="ride"][data-l="5"] { background:#2C5F8A; }
+    .cell[data-t="both"] { background:linear-gradient(135deg,#3F6B45 50%,#2C5F8A 50%); }
+    .cell.race { box-shadow:inset 0 0 0 2px var(--bib); }
+    .cal-key { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem 1.1rem; margin-top:1rem; font-size:.8rem; color:var(--ink-2); }
+    .cal-key span { display:inline-flex; align-items:center; gap:3px; }
+    .cal-key .cell { display:inline-block; }
+    .cal-key .lbl { margin-right:.35rem; }
 
-    /* ── TOOLTIP ── */
     #tip {
-      position:fixed; background:var(--surface2); border:1px solid var(--border);
-      border-radius:var(--r-sm); padding:.5rem .75rem;
-      font-size:.72rem; font-family:var(--mono); color:var(--text);
-      pointer-events:none; opacity:0; transition:opacity .12s;
-      z-index:300; white-space:nowrap; box-shadow:0 4px 20px rgba(0,0,0,.6);
+      position:fixed; z-index:300; pointer-events:none; opacity:0; transition:opacity .1s;
+      background:var(--ink); color:var(--paper); border-radius:4px; padding:.5rem .7rem;
+      font-size:.8rem; line-height:1.4; max-width:280px;
     }
     #tip.show { opacity:1; }
+    #tip .t-date { color:#AEBBB4; }
 
-    /* ── LOG ── */
-    .log-filters { display:flex; gap:.75rem; margin-bottom:1rem; flex-wrap:wrap; }
-    .filter-input, .filter-select {
-      background:var(--surface); border:1px solid var(--border);
-      border-radius:var(--r-sm); color:var(--text);
-      padding:.45rem .75rem; font-size:.83rem; font-family:var(--body);
-      outline:none; transition:border-color .2s;
+    /* ═══ LOG ═══ */
+    .filters { display:flex; gap:.75rem; flex-wrap:wrap; margin-bottom:1rem; }
+    .filters input, .filters select {
+      font:inherit; font-size:.92rem; color:var(--ink); background:var(--tyvek);
+      border:1.5px solid var(--rule); border-radius:4px; padding:.5rem .75rem;
     }
-    .filter-input { flex:1; min-width:200px; }
-    .filter-input:focus, .filter-select:focus { border-color:var(--accent); }
-    .filter-select option { background:var(--surface2); }
-    .log-table-wrap {
-      overflow-x:auto; background:var(--surface);
-      border:1px solid var(--border); border-radius:var(--r);
+    .filters input { flex:1; min-width:220px; }
+    .filters input:focus, .filters select:focus { border-color:var(--ink); outline:none; }
+    .log-wrap { overflow-x:auto; }
+    .log { width:100%; border-collapse:collapse; font-size:.92rem; }
+    .log th {
+      text-align:left; font-weight:500; font-size:.82rem; color:var(--ink-2);
+      padding:.5rem .8rem .5rem 0; border-bottom:2px solid var(--ink); white-space:nowrap;
     }
-    .log-table { width:100%; border-collapse:collapse; font-size:.83rem; }
-    .log-table th {
-      text-align:left; padding:.55rem .75rem;
-      font-family:var(--mono); font-size:.62rem; text-transform:uppercase;
-      letter-spacing:.08em; color:var(--text-muted); border-bottom:1px solid var(--border);
-      cursor:pointer; user-select:none; white-space:nowrap;
+    .log th button { font:inherit; color:inherit; background:none; border:0; cursor:pointer; padding:0; }
+    .log th button:hover { color:var(--ink); }
+    .log th[aria-sort="ascending"] button::after { content:' ↑'; }
+    .log th[aria-sort="descending"] button::after { content:' ↓'; }
+    .log td { padding:.6rem .8rem .6rem 0; border-bottom:1px solid var(--rule); white-space:nowrap; }
+    .log .num { text-align:right; }
+    .log th.num { text-align:right; }
+    .log .c-date { color:var(--ink-2); }
+    .log .c-name { white-space:normal; min-width:200px; }
+    .log .c-name a { text-decoration:none; }
+    .log .c-name a:hover { text-decoration:underline; text-underline-offset:3px; }
+    .log .c-mi { font-weight:600; color:var(--accent); }
+    .log tr.race .c-name::after {
+      content:'Race'; margin-left:.5rem; font-size:.72rem; font-weight:700; color:#fff;
+      background:var(--bib); border-radius:3px; padding:.05rem .35rem; vertical-align:1px;
     }
-    .log-table th:hover { color:var(--text); }
-    .log-table th.sort-asc::after { content:' ↑'; color:var(--accent); }
-    .log-table th.sort-desc::after { content:' ↓'; color:var(--accent); }
-    .log-table td { padding:.55rem .75rem; border-bottom:1px solid rgba(42,51,68,.5); white-space:nowrap; }
-    .log-table tbody tr:last-child td { border-bottom:none; }
-    .log-table tbody tr:hover td { background:var(--surface2); }
-    .log-table tbody tr.is-race td { background:var(--orange-dim); }
-    .td-date { font-family:var(--mono); font-size:.75rem; color:var(--text-muted); }
-    .td-name { max-width:240px; overflow:hidden; text-overflow:ellipsis; }
-    .td-mi { font-family:var(--mono); font-weight:500; color:var(--accent); transition:color .3s; }
-    .td-mono { font-family:var(--mono); font-size:.78rem; color:var(--text-muted); }
-    .strava-lnk { color:var(--orange); text-decoration:none; font-size:.72rem; opacity:.6; transition:opacity .2s; }
-    .strava-lnk:hover { opacity:1; }
+    .pager { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-top:1.1rem; flex-wrap:wrap; font-size:.9rem; color:var(--ink-2); }
+    .pager-btns { display:flex; gap:.4rem; flex-wrap:wrap; }
+    .pager button {
+      font:600 .85rem var(--text); min-width:36px; height:36px; padding:0 .6rem;
+      border:1.5px solid var(--rule); background:var(--tyvek); color:var(--ink); border-radius:4px; cursor:pointer;
+    }
+    .pager button:hover:not(:disabled) { border-color:var(--ink); }
+    .pager button[aria-current="page"] { background:var(--ink); color:var(--paper); border-color:var(--ink); }
+    .pager button:disabled { opacity:.35; cursor:default; }
 
-    /* ── PAGINATION ── */
-    .pagination { display:flex; align-items:center; gap:.4rem; margin-top:1.25rem; justify-content:center; flex-wrap:wrap; }
-    .pg-btn {
-      background:var(--surface); border:1px solid var(--border); border-radius:var(--r-sm);
-      color:var(--text-muted); padding:.32rem .65rem; font-size:.78rem;
-      cursor:pointer; transition:all .15s; font-family:var(--body);
-    }
-    .pg-btn:hover:not(:disabled) { border-color:var(--accent); color:var(--text); }
-    .pg-btn:disabled { opacity:.3; cursor:default; }
-    .pg-btn.active { background:var(--accent); color:#000; border-color:var(--accent); font-weight:600; }
-    body.ride-mode .pg-btn.active { color:#fff; }
-    .pg-info { font-family:var(--mono); font-size:.7rem; color:var(--text-muted); padding:0 .5rem; }
+    /* ═══ FOOTER ═══ */
+    footer { border-top:2px solid var(--ink); padding:2rem 0 3rem; font-size:.9rem; color:var(--ink-2); }
+    footer .wrap { display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap; }
+    footer a { color:var(--ink); font-weight:600; text-underline-offset:3px; }
 
-    /* ── GALLERY ── */
-    .gallery-grid {
-      display: grid;
-      grid-template-columns: repeat(12, 1fr);
-      grid-template-rows: 220px 220px 220px;
-      gap: 6px;
-      border-radius: var(--r);
-      overflow: hidden;
+    /* ═══ RESPONSIVE ═══ */
+    @media (max-width:1000px) {
+      .bibs { grid-template-columns:repeat(2,1fr); }
+      .facts { grid-template-columns:repeat(2,1fr); row-gap:2rem; }
+      .fact:nth-child(3) { border-left:0; padding-left:0; }
+      .panel.w7, .panel.w5 { grid-column:span 12; }
     }
-    /* Portrait spans full left column, all 3 rows; right side 2×3 grid */
-    .gallery-grid .g-item:nth-child(1) { grid-column: span 4; grid-row: span 3; }
-    .gallery-grid .g-item:nth-child(2) { grid-column: span 4; grid-row: span 1; }
-    .gallery-grid .g-item:nth-child(3) { grid-column: span 4; grid-row: span 1; }
-    .gallery-grid .g-item:nth-child(4) { grid-column: span 4; grid-row: span 1; }
-    .gallery-grid .g-item:nth-child(5) { grid-column: span 4; grid-row: span 1; }
-    .gallery-grid .g-item:nth-child(6) { grid-column: span 4; grid-row: span 1; }
-    .gallery-grid .g-item:nth-child(7) { grid-column: span 4; grid-row: span 1; }
-    .g-item {
-      position: relative; overflow: hidden; cursor: pointer;
-      background: var(--surface2);
+    @media (max-width:820px) {
+      .nav-links { display:none; }
+      .nav .wrap { justify-content:space-between; }
+      .hero .wrap { grid-template-columns:1fr; }
+      .hero-figure { max-width:440px; margin:0 auto 2.4rem; width:100%; }
+      .hero-figure .bib { left:-.6rem; bottom:-1.8rem; }
+      .results .r-name { display:none; }
     }
-    .g-item img {
-      width: 100%; height: 100%; object-fit: cover;
-      transition: transform .4s ease, filter .4s ease;
-      filter: brightness(.92) saturate(.9);
-    }
-    .g-item:hover img { transform: scale(1.04); filter: brightness(1) saturate(1.1); }
-    .g-item-overlay {
-      position: absolute; inset: 0;
-      background: linear-gradient(to top, rgba(0,0,0,.65) 0%, transparent 50%);
-      opacity: 0; transition: opacity .3s;
-      display: flex; align-items: flex-end; padding: .75rem;
-    }
-    .g-item:hover .g-item-overlay { opacity: 1; }
-    .g-item-caption {
-      font-family: var(--mono); font-size: .68rem;
-      color: #fff; letter-spacing: .06em;
-    }
-    /* LIGHTBOX */
-    #lightbox {
-      position: fixed; inset: 0; z-index: 500;
-      background: rgba(0,0,0,.92); backdrop-filter: blur(8px);
-      display: none; align-items: center; justify-content: center;
-      padding: 2rem;
-    }
-    #lightbox.open { display: flex; }
-    #lightbox img {
-      max-width: 92vw; max-height: 88vh;
-      object-fit: contain; border-radius: var(--r-sm);
-      box-shadow: 0 8px 60px rgba(0,0,0,.8);
-    }
-    #lightbox-caption {
-      position: absolute; bottom: 1.5rem; left: 50%;
-      transform: translateX(-50%);
-      font-family: var(--mono); font-size: .72rem;
-      color: rgba(255,255,255,.6); letter-spacing: .08em;
-      white-space: nowrap;
-    }
-    #lightbox-close {
-      position: absolute; top: 1.25rem; right: 1.5rem;
-      background: none; border: none; color: rgba(255,255,255,.6);
-      font-size: 1.5rem; cursor: pointer; transition: color .2s;
-      line-height: 1;
-    }
-    #lightbox-close:hover { color: #fff; }
-    #lightbox-prev, #lightbox-next {
-      position: absolute; top: 50%; transform: translateY(-50%);
-      background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.15);
-      border-radius: 50%; width: 44px; height: 44px;
-      display: flex; align-items: center; justify-content: center;
-      color: #fff; font-size: 1rem; cursor: pointer;
-      transition: background .2s; user-select: none;
-    }
-    #lightbox-prev { left: 1.25rem; }
-    #lightbox-next { right: 1.25rem; }
-    #lightbox-prev:hover, #lightbox-next:hover { background: rgba(255,255,255,.18); }
-    /* 5-item bike gallery layout */
-    .gallery-grid.bike-gallery {
-      grid-template-rows: 260px 220px;
-    }
-    .gallery-grid.bike-gallery .g-item:nth-child(1) { grid-column: span 4; grid-row: span 1; }
-    .gallery-grid.bike-gallery .g-item:nth-child(2) { grid-column: span 4; grid-row: span 1; }
-    .gallery-grid.bike-gallery .g-item:nth-child(3) { grid-column: span 4; grid-row: span 1; }
-    .gallery-grid.bike-gallery .g-item:nth-child(4) { grid-column: span 6; grid-row: span 1; }
-    .gallery-grid.bike-gallery .g-item:nth-child(5) { grid-column: span 6; grid-row: span 1; }
-
-    @media(max-width:700px) {
-      .gallery-grid {
-        grid-template-columns: 1fr 1fr;
-        grid-template-rows: repeat(4, 170px);
-      }
-      .gallery-grid .g-item:nth-child(1) { grid-column: span 2; grid-row: span 1; }
-      .gallery-grid .g-item:nth-child(2) { grid-column: span 1; grid-row: span 1; }
-      .gallery-grid .g-item:nth-child(3) { grid-column: span 1; grid-row: span 1; }
-      .gallery-grid .g-item:nth-child(4) { grid-column: span 1; grid-row: span 1; }
-      .gallery-grid .g-item:nth-child(5) { grid-column: span 1; grid-row: span 1; }
-      .gallery-grid .g-item:nth-child(6) { grid-column: span 1; grid-row: span 1; }
-      .gallery-grid .g-item:nth-child(7) { grid-column: span 1; grid-row: span 1; }
-      .gallery-grid.bike-gallery {
-        grid-template-columns: 1fr 1fr;
-        grid-template-rows: repeat(3, 170px);
-      }
-      .gallery-grid.bike-gallery .g-item:nth-child(1) { grid-column: span 1; grid-row: span 1; }
-      .gallery-grid.bike-gallery .g-item:nth-child(2) { grid-column: span 1; grid-row: span 1; }
-      .gallery-grid.bike-gallery .g-item:nth-child(3) { grid-column: span 2; grid-row: span 1; }
-      .gallery-grid.bike-gallery .g-item:nth-child(4) { grid-column: span 1; grid-row: span 1; }
-      .gallery-grid.bike-gallery .g-item:nth-child(5) { grid-column: span 1; grid-row: span 1; }
-    }
-
-    /* ── FOOTER ── */
-    footer {
-      border-top:1px solid var(--border); padding:2.5rem 2rem;
-      max-width:1200px; margin:0 auto;
-      display:flex; justify-content:space-between; align-items:center;
-      flex-wrap:wrap; gap:1rem;
-    }
-    .footer-left { font-family:var(--mono); font-size:.72rem; color:var(--text-muted); }
-    .footer-left a { color:var(--accent); text-decoration:none; transition:color .3s; }
-    .footer-right { font-family:var(--mono); font-size:.68rem; color:var(--text-subtle); }
-    .footer-border { border-top:1px solid var(--border); }
-
-    /* ── REVEAL ── */
-    .reveal { opacity:0; transform:translateY(18px); transition:opacity .55s ease, transform .55s ease; }
-    .reveal.in { opacity:1; transform:none; }
-
-    /* ── RESPONSIVE ── */
-    @media(max-width:960px) {
-      .hero-inner { grid-template-columns:1fr; text-align:center; gap:2rem; }
-      .hero-right { flex-direction:row; justify-content:center; }
-      .hero-tag { justify-content:center; }
-      .hero-stats-grid { grid-template-columns:repeat(4,1fr); }
-      .prs-grid { grid-template-columns:repeat(2,1fr); }
-      .charts-row, .charts-row-wide { grid-template-columns:1fr; }
-      .facts-inner { grid-template-columns:repeat(2,1fr); }
-    }
-    @media(max-width:600px) {
-      nav { padding:0 1rem; }
-      .nav-center, .last-run-pill { display:none; }
-      .section, .chart-section { padding:3rem 1rem; }
-      .hero { padding:4.5rem 1rem 3rem; }
-      .hero-stats-grid { grid-template-columns:repeat(2,1fr); }
-      .prs-grid { grid-template-columns:repeat(2,1fr); }
-      .facts-inner { grid-template-columns:1fr; }
-      .log-table th:nth-child(n+5), .log-table td:nth-child(n+5) { display:none; }
+    @media (max-width:560px) {
+      .bibs { grid-template-columns:1fr; max-width:320px; margin:0 auto; }
+      .facts { grid-template-columns:1fr; }
+      .fact + .fact { border-left:0; padding-left:0; }
+      .season-month:nth-child(odd) { display:none; }
+      .season-flag span { display:none; }
+      .season-flag i { height:22px; }
+      .season-flag b { width:15px; height:15px; }
+      .tally div { flex:0 0 50%; }
+      .log .c-hr, .log .c-elev { display:none; }
+      .results .r-date { display:none; }
     }
   </style>
 </head>
 <body>
 
-<div id="loading">
-  <div class="spinner"></div>
-  <div class="loading-text">Loading strava data…</div>
-</div>
-<div id="tip"></div>
+<div id="loading">Loading Strava data…</div>
+<div id="tip" role="tooltip"></div>
 
-<!-- ── NAV ── -->
-<nav>
-  <a href="#" class="nav-logo">run.<em>pateltales</em>.com</a>
-  <div class="nav-center">
-    <a href="#facts">Stats</a>
-    <a href="#prs">PRs</a>
-    <a href="#progress">Progress</a>
-    <a href="#activity">Calendar</a>
-    <a href="#log">Log</a>
-  </div>
-  <div class="nav-right">
-    <div class="last-run-pill" id="last-run-nav">
-      <div class="live-dot"></div>
-      <span id="last-run-text">—</span>
-    </div>
-    <div class="mode-toggle">
-      <button class="mode-btn run-on" id="btn-run" onclick="setMode('run')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="1.5"/><path d="m8 17 1.8-5.5 2.2 2 2-3.5"/><path d="m16 17-1.5-5"/></svg>
-        Run
-      </button>
-      <button class="mode-btn" id="btn-ride" onclick="setMode('ride')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="17.5" r="2.5"/><circle cx="18.5" cy="17.5" r="2.5"/><circle cx="15" cy="6" r="1"/><path d="M12 17.5 10 11l-2.5 1.5"/><path d="m14.5 11-2.5 6.5"/><path d="M10 11h7l-2-5"/></svg>
-        Ride
-      </button>
+<header class="nav">
+  <div class="wrap">
+    <a href="#top" class="wordmark">Shubham Patel</a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#season">2027 races</a>
+      <a href="#records">Records</a>
+      <a href="#photos">Photos</a>
+      <a href="#training">Training</a>
+      <a href="#log">Log</a>
+    </nav>
+    <div class="toggle" role="group" aria-label="Show runs or rides">
+      <button type="button" data-mode="run" aria-pressed="true">Runs</button>
+      <button type="button" data-mode="ride" aria-pressed="false">Rides</button>
     </div>
   </div>
-</nav>
+</header>
 
-<!-- ── HERO ── -->
-<div class="hero" id="hero">
-  <div class="hero-bg-overlay"></div>
-  <div class="hero-glow" id="hero-glow"></div>
-  <div class="hero-grid-lines"></div>
-  <div class="hero-inner">
-    <div class="hero-left">
-      <div class="hero-tag" id="hero-tag">Runner · Seattle, WA</div>
-      <h1 class="hero-statement" id="hero-statement">
-        Running is how I<br>measure time.
-      </h1>
-      <p class="hero-meta" id="hero-meta">Loading…</p>
-      <div class="hero-toggle-row">
-        <div class="mode-toggle" style="display:inline-flex;">
-          <button class="mode-btn run-on" onclick="setMode('run')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="1.5"/><path d="m8 17 1.8-5.5 2.2 2 2-3.5"/><path d="m16 17-1.5-5"/></svg>
-            Runs
-          </button>
-          <button class="mode-btn" onclick="setMode('ride')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="17.5" r="2.5"/><circle cx="18.5" cy="17.5" r="2.5"/><circle cx="15" cy="6" r="1"/><path d="M12 17.5 10 11l-2.5 1.5"/><path d="m14.5 11-2.5 6.5"/><path d="M10 11h7l-2-5"/></svg>
-            Rides
-          </button>
-        </div>
-      </div>
-      <div class="hero-stats-grid">
-        <div class="h-stat"><span class="h-stat-val" id="s-count">—</span><span class="h-stat-lbl" id="s-count-lbl">Runs</span></div>
-        <div class="h-stat"><span class="h-stat-val" id="s-miles">—</span><span class="h-stat-lbl">Miles</span></div>
-        <div class="h-stat"><span class="h-stat-val" id="s-extra">—</span><span class="h-stat-lbl" id="s-extra-lbl">Races</span></div>
-        <div class="h-stat"><span class="h-stat-val" id="s-years">—</span><span class="h-stat-lbl">Years</span></div>
-      </div>
-    </div>
-    <div class="hero-right">
-      <img id="hero-photo" class="hero-photo" src="" alt="">
-      <div class="hero-location" id="hero-loc">Seattle, WA</div>
-    </div>
-  </div>
-</div>
+<main id="top">
 
-<!-- ── FUN FACTS ── -->
-<div class="facts-strip" id="facts">
-  <div class="facts-inner" id="facts-inner">
-    <div class="fact-card"><span class="fact-num" id="f1">—</span><span class="fact-unit">marathons</span><p class="fact-desc">worth of miles logged in total</p></div>
-    <div class="fact-card"><span class="fact-num" id="f2">—</span><span class="fact-unit">× Seattle → NYC</span><p class="fact-desc">The distance coast-to-coast is 2,853 mi</p></div>
-    <div class="fact-card"><span class="fact-num" id="f3">—</span><span class="fact-unit">× Everest</span><p class="fact-desc">Total elevation climbed vs. 29,032 ft summit</p></div>
-    <div class="fact-card"><span class="fact-num" id="f4">—</span><span class="fact-unit">days on feet</span><p class="fact-desc">Total moving time across all runs</p></div>
-  </div>
-</div>
-
-<!-- ── PRs ── -->
-<div class="section" id="prs">
-  <div class="reveal">
-    <div class="section-label">Personal Records</div>
-    <div class="section-title" id="prs-title">Best Times</div>
-  </div>
-  <div class="prs-grid reveal" id="prs-grid"></div>
-</div>
-
-<!-- ── GALLERY ── -->
-<div class="section" id="gallery">
-  <div class="reveal">
-    <div class="section-label" id="gallery-label">Race Memories</div>
-    <div class="section-title" id="gallery-title">On The Course</div>
-  </div>
-  <div class="gallery-grid reveal" id="gallery-grid"></div>
-</div>
-
-<!-- ── PROGRESS CHARTS ── -->
-<div class="chart-section" id="progress">
-  <div class="chart-top-row reveal">
+<!-- HERO -->
+<div class="hero">
+  <div class="wrap">
     <div>
-      <div class="section-label">Progress</div>
-      <div class="section-title" style="margin-bottom:0" id="progress-title">Training Volume</div>
+      <h1 id="hero-name">Shubham Patel</h1>
+      <p class="lede" id="lede">&nbsp;</p>
+      <dl class="tally">
+        <div><dt id="t-count-lbl">runs</dt><dd id="t-count">—</dd></div>
+        <div><dt>miles</dt><dd id="t-miles">—</dd></div>
+        <div><dt id="t-extra-lbl">races</dt><dd id="t-extra">—</dd></div>
+        <div><dt>years</dt><dd id="t-years">—</dd></div>
+      </dl>
+      <p class="latest" id="latest">&nbsp;</p>
     </div>
-    <div class="period-tabs">
-      <button class="period-tab" data-p="daily" onclick="setPeriod('daily')">60 Days</button>
-      <button class="period-tab active" data-p="monthly" onclick="setPeriod('monthly')">12 Months</button>
-      <button class="period-tab" data-p="yearly" onclick="setPeriod('yearly')">10 Years</button>
+    <figure class="hero-figure">
+      <img class="hero-photo" id="hero-photo" alt="Shubham running in a race">
+      <div id="hero-bib"></div>
+    </figure>
+  </div>
+</div>
+
+<!-- 2027 SEASON -->
+<section id="season">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>The 2027 season</h2>
+      <p class="sec-note">Four races, from the first trail climb of the year to the hometown marathon over Thanksgiving weekend.</p>
+    </div>
+    <div class="season-line" id="season-line" aria-hidden="true"></div>
+    <div class="bibs" id="bibs"></div>
+  </div>
+</section>
+
+<!-- NUMBERS -->
+<section id="numbers">
+  <div class="wrap">
+    <div class="sec-head"><h2>Every run, added up</h2></div>
+    <div class="facts">
+      <div class="fact"><div class="fact-num" id="f1">—</div><p>marathons' worth of running, counting every mile ever logged</p></div>
+      <div class="fact"><div class="fact-num" id="f2">—</div><p>trips from Seattle to New York, at <strong>2,853 miles</strong> each</p></div>
+      <div class="fact"><div class="fact-num" id="f3">—</div><p>climbs of Everest, measured in total elevation gain</p></div>
+      <div class="fact"><div class="fact-num" id="f4">—</div><p>days spent actually moving, start to stop</p></div>
     </div>
   </div>
-  <div class="charts-block">
+</section>
 
-    <!-- Row 1: Miles + Elevation stacked on one chart -->
-    <div class="chart-card chart-full reveal">
-      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;margin-bottom:.75rem;">
-        <div class="chart-title" style="margin-bottom:0" id="progress-chart-title">Miles per Month</div>
-        <div style="display:flex;gap:1rem;font-family:var(--mono);font-size:.68rem;color:var(--text-muted);">
-          <span id="combo-legend-miles" style="display:flex;align-items:center;gap:.35rem;"><span style="display:inline-block;width:12px;height:12px;border-radius:2px;background:var(--accent);opacity:.7"></span>Miles</span>
-          <span style="display:flex;align-items:center;gap:.35rem;"><span style="display:inline-block;width:20px;height:2px;background:#F59E0B;"></span>Elevation (ft)</span>
+<!-- RECORDS -->
+<section id="records">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 id="records-title">Personal bests</h2>
+      <p class="sec-note" id="records-note">Fastest pace at each distance, projected to the exact race length.</p>
+    </div>
+    <table class="results">
+      <thead><tr><th scope="col" class="r-dist">Distance</th><th scope="col" class="r-time" id="records-col">Time</th><th scope="col" class="r-date">Date</th><th scope="col" class="r-name">Activity</th></tr></thead>
+      <tbody id="records-body"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- PHOTOS -->
+<section id="photos">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 id="photos-title">On the course</h2>
+    </div>
+    <div class="photos" id="photo-grid"></div>
+  </div>
+</section>
+
+<!-- TRAINING -->
+<section id="training">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Training</h2>
+      <div class="tabs" role="group" aria-label="Time range for volume chart">
+        <button type="button" data-p="daily" aria-pressed="false">60 days</button>
+        <button type="button" data-p="monthly" aria-pressed="true">12 months</button>
+        <button type="button" data-p="yearly" aria-pressed="false">10 years</button>
+      </div>
+    </div>
+    <div class="panels">
+      <div class="panel">
+        <div class="panel-top">
+          <div><h3 id="vol-title">Miles per month</h3><p class="sub">Distance as bars, elevation gain as the line.</p></div>
+          <div class="key"><span><i style="background:var(--accent)"></i>Miles</span><span><i style="background:var(--ochre);height:3px"></i>Elevation</span></div>
+        </div>
+        <div class="chart-box" style="height:300px"><canvas id="chart-progress"></canvas></div>
+      </div>
+      <div class="panel">
+        <h3>Year against year</h3>
+        <p class="sub">Running total of miles through each year. This year is the bold line.</p>
+        <div class="chart-box" style="height:340px"><canvas id="chart-cumulative"></canvas></div>
+      </div>
+      <div class="panel w7">
+        <h3 id="pace-title">Pace over time</h3>
+        <p class="sub" id="pace-sub">Every run over a mile, with a 25-run average. Faster is higher.</p>
+        <div class="chart-box" style="height:280px"><canvas id="chart-pace"></canvas></div>
+      </div>
+      <div class="panel w5">
+        <h3>Heart rate zones</h3>
+        <p class="sub">Runs by average heart rate.</p>
+        <div class="chart-box" style="height:280px"><canvas id="chart-hr"></canvas></div>
+      </div>
+      <div class="panel">
+        <h3 id="dist-title">How far, how often</h3>
+        <p class="sub" id="dist-sub">Number of runs at each distance.</p>
+        <div class="chart-box" style="height:240px"><canvas id="chart-dist"></canvas></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CALENDAR -->
+<section id="calendar">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>The last 52 weeks</h2>
+      <p class="sec-note">Each square is a day. Darker means farther. Hover a day to see what happened.</p>
+    </div>
+    <div class="cal">
+      <div class="cal-inner">
+        <div class="cal-months" id="cal-months"></div>
+        <div class="cal-body">
+          <div class="cal-days" id="cal-days"></div>
+          <div class="cal-weeks" id="cal-weeks"></div>
         </div>
       </div>
-      <canvas id="chart-progress" height="160"></canvas>
     </div>
-
-    <!-- Row 2: Cumulative (full width, tall) -->
-    <div class="chart-card chart-full reveal">
-      <div class="chart-title">Cumulative Miles by Year</div>
-      <div style="position:relative;height:340px;">
-        <canvas id="chart-cumulative"></canvas>
-      </div>
-    </div>
-
-    <!-- Row 3: Pace / Speed Trend + HR Zones -->
-    <div class="charts-row-wide reveal">
-      <div class="chart-card">
-        <div class="chart-title" id="pace-chart-title">Pace Over Time (min/mile)</div>
-        <canvas id="chart-pace" height="200"></canvas>
-      </div>
-      <div class="chart-card">
-        <div class="chart-title">Heart Rate Zones</div>
-        <canvas id="chart-hr" height="200"></canvas>
-      </div>
-    </div>
-
-    <!-- Row 4: Distance Distribution (full width) -->
-    <div class="chart-card chart-full reveal">
-      <div class="chart-title" id="dist-chart-title">Distance Distribution</div>
-      <canvas id="chart-dist" height="70"></canvas>
-    </div>
-
-  </div>
-</div>
-
-<!-- ── CALENDAR ── -->
-<div class="section" id="activity">
-  <div class="reveal">
-    <div class="section-label">Activity Calendar</div>
-    <div class="section-title">Every Activity — Last 52 Weeks</div>
-  </div>
-  <div class="cal-wrap reveal">
-    <div class="cal-months" id="cal-months"></div>
-    <div class="cal-grid">
-      <div class="cal-day-col" id="cal-days"></div>
-      <div class="cal-weeks" id="cal-weeks"></div>
-    </div>
-    <div class="cal-legend">
-      <span>Runs:</span>
-      <div class="cal-lc" style="background:var(--surface2)"></div>
-      <div class="cal-lc" style="background:#0a2e1a"></div>
-      <div class="cal-lc" style="background:#166534"></div>
-      <div class="cal-lc" style="background:#22c55e"></div>
-      <div class="cal-legend-sep"></div>
-      <span>Rides:</span>
-      <div class="cal-lc" style="background:var(--surface2)"></div>
-      <div class="cal-lc" style="background:#1e3a5f"></div>
-      <div class="cal-lc" style="background:#2563eb;opacity:.75"></div>
-      <div class="cal-lc" style="background:#3b82f6"></div>
-      <div class="cal-legend-sep"></div>
-      <div class="cal-lc" style="background:linear-gradient(135deg,#22c55e 50%,#3b82f6 50%)"></div>
-      <span>Both</span>
-      <div class="cal-legend-sep"></div>
-      <div class="cal-lc" style="background:var(--surface2);outline:1.5px solid var(--orange);outline-offset:-1px"></div>
-      <span>Race</span>
+    <div class="cal-key">
+      <span><span class="lbl">Runs</span><i class="cell" data-t="run" data-l="1"></i><i class="cell" data-t="run" data-l="3"></i><i class="cell" data-t="run" data-l="5"></i></span>
+      <span><span class="lbl">Rides</span><i class="cell" data-t="ride" data-l="1"></i><i class="cell" data-t="ride" data-l="3"></i><i class="cell" data-t="ride" data-l="5"></i></span>
+      <span><i class="cell" data-t="both"></i>&nbsp;Both</span>
+      <span><i class="cell race"></i>&nbsp;Race day</span>
     </div>
   </div>
-</div>
+</section>
 
-
-<!-- ── LOG ── -->
-<div class="section" id="log">
-  <div class="reveal">
-    <div class="section-label" id="log-label">Run Log</div>
-    <div class="section-title" id="log-title">All Runs</div>
-  </div>
-  <div class="reveal">
-    <div class="log-filters">
-      <input type="text" class="filter-input" id="f-search" placeholder="Search activities…">
-      <select class="filter-select" id="f-year"><option value="">All Years</option></select>
-      <select class="filter-select" id="f-dist"></select>
+<!-- LOG -->
+<section id="log">
+  <div class="wrap">
+    <div class="sec-head"><h2 id="log-title">Every run</h2></div>
+    <div class="filters">
+      <input type="search" id="f-search" placeholder="Search by name" aria-label="Search activities by name">
+      <select id="f-year" aria-label="Filter by year"></select>
+      <select id="f-dist" aria-label="Filter by distance"></select>
     </div>
-    <div class="log-table-wrap">
-      <table class="log-table">
+    <div class="log-wrap">
+      <table class="log">
         <thead id="t-head"></thead>
         <tbody id="t-body"></tbody>
       </table>
     </div>
-    <div class="pagination" id="pagination"></div>
+    <div class="pager" id="pager"></div>
   </div>
-</div>
+</section>
 
-<div class="footer-border"></div>
+</main>
+
 <footer>
-  <div class="footer-left">
-    Built by <a href="https://pateltales.com" target="_blank">Shubham Patel</a>
-    &nbsp;·&nbsp;
-    Powered by <a href="https://strava.com" target="_blank">Strava</a>
+  <div class="wrap">
+    <span>Made by <a href="https://pateltales.com">Shubham Patel</a> with data from <a href="https://www.strava.com/athletes/20621752">Strava</a></span>
+    <span id="footer-date"></span>
   </div>
-  <div class="footer-right" id="footer-date"></div>
 </footer>
 
+<div id="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer">
+  <button class="lb-btn" id="lightbox-close" aria-label="Close photo">✕</button>
+  <button class="lb-btn" id="lightbox-prev" aria-label="Previous photo">←</button>
+  <img id="lightbox-img" src="" alt="">
+  <button class="lb-btn" id="lightbox-next" aria-label="Next photo">→</button>
+  <div id="lightbox-caption"></div>
+</div>
+
 <script>
-// ═══════════════════════════════════════════════════
-// STATE
-// ═══════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════════
+// RACES — edit this list to change the countdowns.
+// `start` must include the Pacific offset (-08:00 in winter, -07:00 in summer).
+// Leave the time at 00:00 when the start time isn't announced yet.
+// ═══════════════════════════════════════════════════════════════
+const RACES = [
+  { name:'Lord Hill Trail Run', event:'20 Miler', start:'2027-02-20T00:00:00-08:00', startKnown:false,
+    place:'Lord Hill Regional Park, Snohomish', band:'#2F5D3A', short:'Lord Hill',
+    url:'https://ultrasignup.com/register.aspx?dtid=68484' },
+  { name:'Ancient Lakes Trail Run', event:'25K', start:'2027-04-10T00:00:00-07:00', startKnown:false,
+    place:'Quincy, in the Columbia Basin', band:'#B07D24', short:'Ancient Lakes',
+    url:'https://ultrasignup.com/register.aspx?did=138661' },
+  { name:"Jack & Jill's Downhill", event:'Marathon', start:'2027-07-24T06:00:00-07:00', startKnown:true,
+    place:'Hyak to North Bend, through the Snoqualmie Tunnel', band:'#1F6A72', short:'Jack & Jill',
+    url:'https://jackjillmarathon.com/' },
+  { name:'Seattle Marathon', event:'Full marathon', start:'2027-11-28T07:00:00-08:00', startKnown:true,
+    place:'Seattle, over Thanksgiving weekend', band:'#C62F2B', short:'Seattle',
+    url:'https://raceroster.com/events/2027/166709/2027-uw-medicine-seattle-marathon-and-half-marathon' },
+];
+
+// ═══════════════════════════════════════════════════════════════
+// PHOTOS — `file` is joined to the base URL; `src` (a full or
+// repo-relative path, e.g. 'photos/x.jpg') is used as-is.
+// ═══════════════════════════════════════════════════════════════
+const RUN_BASE  = 'https://pateltales-photography.s3.us-east-2.amazonaws.com/shubpate-run/';
+const BIKE_BASE = 'https://pateltales-photography.s3.us-east-2.amazonaws.com/shubpate-bike/';
+const RUN_PHOTOS = [
+  { src:'photos/fidalgo-2026.jpg',                   caption:'Fidalgo Trail Run, 2026' },
+  { src:'photos/cascade-express.jpg',                caption:'Cascade Express Marathon' },
+  { src:'photos/seattle-kids-race-2026-course.jpg',  caption:'Out on the course at the Seattle Marathon Kids Race, 2026' },
+  { src:'photos/seattle-kids-race-2026-crew.jpg',    caption:'The Seattle Marathon crew at sunrise, 2026' },
+  { src:'photos/seattle-kids-race-2026-laughs.jpg',  caption:'Kids Race morning, 2026' },
+  { file:'20260522-DSC08641.jpg',            caption:'May 2026' },
+  { file:'RTG26_333.jpg',                    caption:'Run The Green, 2026' },
+  { file:'RUNTHEGREEN-1079_websize.jpg',     caption:'Run The Green, at the finish' },
+  { file:'RUNTHEGREEN-251_websize%20(1).jpg',caption:'Run The Green, on course' },
+  { file:'csrd1%20(1).jpg',                  caption:'CSRD race day' },
+  { file:'GFR_2024_1621.jpg',                caption:'GFR 2024' },
+  { file:'Screenshot_2023-11-07_at_2.01.04%20PM-transformed%20(1)_auto_x2.jpg', caption:'Race day, 2023' },
+];
+const BIKE_PHOTOS = [
+  { file:'dji_mimo_20260510_101802_20260510101802_1778453496695_photo.JPG', caption:'From above, May 2026' },
+  { file:'IMG_4635.JPG', caption:'Miles on miles' },
+  { file:'IMG_4208.JPG', caption:'Out on the road' },
+  { file:'IMG_4322.JPG', caption:'Ride day' },
+  { file:'IMG_4484.JPG', caption:'In the saddle' },
+];
+const HERO_PHOTO = { run: 'photos/cascade-express.jpg', ride: BIKE_BASE+'IMG_4635.JPG' };
+
+// ═══════════════════════════════════════════════════════════════
+// STATE + UTILS
+// ═══════════════════════════════════════════════════════════════
 const PAGE = 25;
 let app = null, mode = 'run', period = 'monthly';
-let allItems = [], filtered = [], curPage = 1;
-let sortKey = 'date', sortDir = -1;
-let chartProgress = null, chartCumulative = null, chartPace = null, chartHR = null, chartDist = null;
+let allItems = [], filtered = [], curPage = 1, sortKey = 'date', sortDir = -1;
+let charts = {};
+const C = { ink:'#17241F', ink2:'#46554F', rule:'rgba(23,36,31,.09)', moss:'#3F6B45', lake:'#2C5F8A', ochre:'#B07D24', bib:'#C62F2B' };
+const accent = () => mode==='run' ? C.moss : C.lake;
+const accentA = a => mode==='run' ? `rgba(63,107,69,${a})` : `rgba(44,95,138,${a})`;
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// ═══════════════════════════════════════════════════
-// UTILS
-// ═══════════════════════════════════════════════════
-const fmtShort = d => new Date(d+'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'2-digit'});
-const fmtFull  = d => new Date(d+'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
-const yr = d => d.split('-')[0];
-const ym = d => d.substring(0,7);
-const paceS = p => { if(!p) return 9e9; const[m,s]=p.split(':').map(Number); return m*60+(s||0); };
-const timeS = t => { const p=t.split(':').map(Number); return p.length===3?p[0]*3600+p[1]*60+p[2]:p[0]*60+p[1]; };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtDate = (d, o={month:'short',day:'numeric',year:'numeric'}) => new Date(d+'T00:00:00').toLocaleDateString('en-US', o);
+const yr = d => d.slice(0,4);
+const paceS = p => { if(!p) return 9e9; const [m,s]=p.split(':').map(Number); return m*60+(s||0); };
 const getDoy = s => { const d=new Date(s+'T00:00:00'); return Math.floor((d-new Date(d.getFullYear(),0,0))/864e5); };
+const isoLocal = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const items = () => mode==='run' ? app.runs : app.rides;
+const num = (n, dec=0) => n.toLocaleString('en-US', {minimumFractionDigits:dec, maximumFractionDigits:dec});
 
-function animate(el, to, dec=0) {
-  const dur=1300, t0=performance.now();
-  const tick=now=>{
-    const p=Math.min((now-t0)/dur,1), v=to*(1-Math.pow(1-p,3));
-    el.textContent=dec?v.toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec}):Math.round(v).toLocaleString();
-    if(p<1)requestAnimationFrame(tick);
-    else el.textContent=dec?to.toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec}):to.toLocaleString();
-  };
+function countUp(el, to, dec=0){
+  if (reduceMotion) { el.textContent = num(to,dec); return; }
+  const t0 = performance.now(), dur = 1100;
+  const tick = now => { const p = Math.min((now-t0)/dur,1); el.textContent = num(to*(1-Math.pow(1-p,3)),dec); if(p<1) requestAnimationFrame(tick); };
   requestAnimationFrame(tick);
 }
 
-function computeStreak(items) {
-  const dates=[...new Set(items.map(r=>r.date))].sort();
-  let max=0,cur=1;
-  for(let i=1;i<dates.length;i++){
-    const diff=(new Date(dates[i]+'T00:00:00')-new Date(dates[i-1]+'T00:00:00'))/864e5;
-    if(diff===1){cur++;max=Math.max(max,cur);}else cur=1;
-  }
-  return dates.length>0?Math.max(max,cur):0;
-}
-
-// ═══════════════════════════════════════════════════
-// TOOLTIP
-// ═══════════════════════════════════════════════════
-const tipEl=document.getElementById('tip');
-const showTip=(e,h)=>{tipEl.innerHTML=h;tipEl.classList.add('show');moveTip(e);};
-const moveTip=e=>{
-  tipEl.style.left=Math.min(e.clientX+14,window.innerWidth-tipEl.offsetWidth-10)+'px';
-  tipEl.style.top=Math.max(4,e.clientY-46)+'px';
+const tipEl = document.getElementById('tip');
+const showTip = (e,h) => { tipEl.innerHTML=h; tipEl.classList.add('show'); moveTip(e); };
+const moveTip = e => {
+  tipEl.style.left = Math.min(e.clientX+14, innerWidth-tipEl.offsetWidth-10)+'px';
+  tipEl.style.top  = Math.max(4, e.clientY-tipEl.offsetHeight-12)+'px';
 };
-const hideTip=()=>tipEl.classList.remove('show');
+const hideTip = () => tipEl.classList.remove('show');
 
-// ═══════════════════════════════════════════════════
-// SCROLL REVEAL
-// ═══════════════════════════════════════════════════
-function setupReveal(){
-  const obs=new IntersectionObserver(es=>es.forEach((e,i)=>{
-    if(e.isIntersecting){setTimeout(()=>e.target.classList.add('in'),i*70);obs.unobserve(e.target);}
-  }),{threshold:.08});
-  document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
-}
-
-// ═══════════════════════════════════════════════════
-// CURSOR GLOW
-// ═══════════════════════════════════════════════════
-function setupCursorGlow(){
-  const hero=document.getElementById('hero');
-  const glow=document.getElementById('hero-glow');
-  hero.addEventListener('mousemove',e=>{
-    const r=hero.getBoundingClientRect();
-    const x=((e.clientX-r.left)/r.width*100).toFixed(1);
-    const y=((e.clientY-r.top)/r.height*100).toFixed(1);
-    hero.style.setProperty('--mx',x+'%');
-    hero.style.setProperty('--my',y+'%');
-  });
-}
-
-// ═══════════════════════════════════════════════════
-// MODE SWITCH
-// ═══════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════════
+// MODE
+// ═══════════════════════════════════════════════════════════════
 function setMode(m){
-  mode=m;
-  const isRide=m==='ride';
-  document.body.classList.toggle('ride-mode',isRide);
-  document.querySelectorAll('#btn-run,.mode-btn:first-child').forEach(b=>b.className='mode-btn'+(m==='run'?' run-on':''));
-  document.querySelectorAll('#btn-ride,.mode-btn:last-child').forEach(b=>b.className='mode-btn'+(m==='ride'?' ride-on':''));
-
-  const heroEl = document.getElementById('hero');
-  heroEl.style.backgroundImage = isRide
-    ? `url('${BIKE_BASE}IMG_4635.JPG')`
-    : `url('${RUN_BASE}RUNTHEGREEN-251_websize%20(1).jpg')`;
-  heroEl.style.backgroundPosition = isRide ? 'center 55%' : 'center 30%';
-  updateLastActivityPill();
-  if(isRide) renderBikePRs(app.rides||[]);
-  else renderRunPRs(app.prs||{});
-  renderGallery();
-  updateHeroStats();
-  updateProgressChart();
-  updateCumulativeChart();
-  updatePaceChart();
-  updateDistChart();
-  updateFacts();
-  updateLog();
+  if (m === mode) return;
+  mode = m;
+  document.body.classList.toggle('ride-mode', m==='ride');
+  document.querySelectorAll('.toggle button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode===m));
+  renderHero(); renderRecords(); renderPhotos();
+  updateProgressChart(); updateCumulativeChart(); updatePaceChart(); updateDistChart();
+  setupLog();
 }
 
-// ═══════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════════
 // HERO
-// ═══════════════════════════════════════════════════
-function renderHero(a){
-  document.getElementById('hero-photo').src=a.profile_photo;
-  document.getElementById('hero-photo').alt=a.name;
-  document.title=a.name+' · Running';
-  document.getElementById('hero-loc').textContent=`${a.city}, ${a.state}`;
-  document.getElementById('hero-tag').textContent=`Runner · ${a.city}, ${a.state}`;
+// ═══════════════════════════════════════════════════════════════
+function renderHero(){
+  const a = app.athlete, isRun = mode==='run', list = items();
+  const s = isRun ? app.run_stats : app.ride_stats;
+  const since = list.length ? Math.min(...list.map(r => +yr(r.date))) : new Date().getFullYear();
+  const count = isRun ? s.total_runs : s.total_rides;
+  document.getElementById('hero-name').textContent = a.name;
+  document.title = `${a.name} · Running`;
+  document.getElementById('lede').innerHTML = isRun
+    ? `Running in ${esc(a.city)} since ${since}, on roads and trails. <strong>${num(count)} runs and ${num(Math.round(s.total_miles))} miles</strong>, every one logged on Strava.`
+    : `Riding in ${esc(a.city)} since ${since}. <strong>${num(count)} rides and ${num(Math.round(s.total_miles))} miles</strong> so far.`;
+  document.getElementById('t-count-lbl').textContent = isRun ? 'runs' : 'rides';
+  document.getElementById('t-extra-lbl').textContent = isRun ? 'races' : 'longest ride, mi';
+  countUp(document.getElementById('t-count'), count);
+  countUp(document.getElementById('t-miles'), Math.round(s.total_miles));
+  countUp(document.getElementById('t-extra'), isRun ? s.total_races : Math.round(Math.max(0,...list.map(r=>r.distance_miles))));
+  countUp(document.getElementById('t-years'), s.years_active);
 
-  // Dynamic hero statement
-  const yrs=app.run_stats.years_active;
-  const mi=Math.round(app.run_stats.total_miles).toLocaleString();
-  document.getElementById('hero-statement').innerHTML=
-    `Running is how I<br>measure time.<br><span>${mi} miles</span> in ${yrs} years.`;
-  document.getElementById('hero-meta').innerHTML=
-    `<strong>${a.name}</strong> · ${a.city}, ${a.state} · Running since ${new Date().getFullYear()-yrs+1}`;
+  const last = [...list].sort((x,y)=>y.date.localeCompare(x.date))[0];
+  const latestEl = document.getElementById('latest');
+  if (last) {
+    const days = Math.round((new Date(isoLocal(new Date())+'T00:00:00') - new Date(last.date+'T00:00:00'))/864e5);
+    const ago = days<=0 ? 'today' : days===1 ? 'yesterday' : `${days} days ago`;
+    latestEl.innerHTML = `Latest ${isRun?'run':'ride'}: <a href="${esc(last.strava_url)}" target="_blank" rel="noopener">${esc(last.name)}</a>, ${last.distance_miles.toFixed(1)} mi, ${ago}`;
+  } else latestEl.textContent = '';
 
-  updateLastActivityPill();
+  const photo = document.getElementById('hero-photo');
+  photo.src = HERO_PHOTO[mode];
+  photo.alt = isRun ? `${a.name} running in a race` : `${a.name} out on a ride`;
 }
 
-function updateLastActivityPill(){
-  const isRide=mode==='ride';
-  const last=(isRide?app.rides:app.runs)[0];
-  if(!last)return;
-  const days=Math.round((new Date()-new Date(last.date+'T00:00:00'))/864e5);
-  const ago=days===0?'today':days===1?'yesterday':`${days}d ago`;
-  document.getElementById('last-run-text').textContent=`${last.distance_miles.toFixed(1)}mi · ${ago}`;
+// ═══════════════════════════════════════════════════════════════
+// RACE COUNTDOWN
+// ═══════════════════════════════════════════════════════════════
+const pad = n => String(n).padStart(2,'0');
+const raceDay = r => r.start.slice(0,10);
+
+function raceResult(r){
+  // A run on race day (prefer one marked as a race, then the longest).
+  const day = raceDay(r);
+  const cands = (app.runs||[]).filter(x => x.date===day);
+  if (!cands.length) return null;
+  return cands.sort((a,b)=>(b.is_race-a.is_race)||(b.distance_miles-a.distance_miles))[0];
 }
 
-function updateHeroStats(){
-  const s=mode==='run'?app.run_stats:app.ride_stats;
-  const isRun=mode==='run';
-  document.getElementById('s-count-lbl').textContent=isRun?'Runs':'Rides';
-  document.getElementById('s-extra-lbl').textContent=isRun?'Races':'Yrs Active';
-  animate(document.getElementById('s-count'),isRun?s.total_runs:s.total_rides);
-  animate(document.getElementById('s-miles'),s.total_miles,1);
-  animate(document.getElementById('s-extra'),isRun?s.total_races:s.years_active);
-  animate(document.getElementById('s-years'),s.years_active);
+function bibHTML(r, opts={}){
+  const start = new Date(r.start), now = new Date();
+  const ms = start - now;
+  const dateTxt = new Date(raceDay(r)+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+  const timeTxt = r.startKnown ? `, ${start.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/Los_Angeles'})}` : '';
+  let numTxt, unit, clock = '';
+  if (ms > 0) {
+    const days = Math.floor(ms/864e5);
+    numTxt = days; unit = days===1 ? 'day to go' : 'days to go';
+    if (opts.live) clock = `<span data-clock="${r.start}">${clockText(ms)}</span>`;
+  } else if (now - start < 864e5) {
+    numTxt = 'GO'; unit = "It's race day";
+  } else {
+    const res = raceResult(r);
+    numTxt = '✓'; unit = 'Finished';
+    if (res) clock = `<a href="${esc(res.strava_url)}" target="_blank" rel="noopener">${esc(res.time_formatted)} on Strava</a>`;
+  }
+  return `<article class="bib" style="--band:${r.band}" aria-label="${esc(r.name)} ${esc(r.event)}: ${numTxt} ${unit}">
+    <div class="bib-band">${esc(r.name)}</div>
+    <div class="bib-num">${numTxt}</div>
+    <div class="bib-unit">${unit}</div>
+    <div class="bib-clock">${clock}</div>
+    <div class="bib-meta"><b>${esc(r.event)}, ${dateTxt}${timeTxt}</b>${esc(r.place)}</div>
+  </article>`;
 }
 
-// ═══════════════════════════════════════════════════
-// FUN FACTS (runs only, always)
-// ═══════════════════════════════════════════════════
-function updateFacts(){
-  const runs=app.runs;
-  const totalMi=app.run_stats.total_miles;
-  const totalElev=runs.reduce((s,r)=>s+(r.elevation_gain_ft||0),0);
-  const totalSecs=runs.reduce((s,r)=>s+(r.moving_time||0),0);
-
-  const marathons=(totalMi/26.2).toFixed(0);
-  const seaNyc=(totalMi/2853).toFixed(1);
-  const everest=(totalElev/29032).toFixed(0);
-  const days=(totalSecs/86400).toFixed(1);
-
-  document.getElementById('f1').textContent=Number(marathons).toLocaleString();
-  document.getElementById('f2').textContent=seaNyc+'×';
-  document.getElementById('f3').textContent=Number(everest).toLocaleString()+'×';
-  document.getElementById('f4').textContent=days;
+function clockText(ms){
+  const h = Math.floor(ms/36e5)%24, m = Math.floor(ms/6e4)%60, s = Math.floor(ms/1e3)%60;
+  return `and ${pad(h)}h ${pad(m)}m ${pad(s)}s`;
 }
 
-// ═══════════════════════════════════════════════════
-// PRs
-// ═══════════════════════════════════════════════════
-function renderRunPRs(prs){
-  document.getElementById('prs-title').textContent='Best Times';
-  const labels={'5k':'5 Kilometer','10k':'10 Kilometer','half_marathon':'Half Marathon','marathon':'Marathon'};
-  document.getElementById('prs-grid').innerHTML=Object.entries(prs).map(([k,pr])=>`
-    <div class="pr-card">
-      <div class="pr-dist">${labels[k]||k}</div>
-      <div class="pr-time">${pr.time}</div>
-      <div class="pr-date">${fmtFull(pr.date)}</div>
-      <div class="pr-name" title="${pr.name}">${pr.name}</div>
-    </div>`).join('');
+function renderSeason(){
+  const now = new Date();
+  document.getElementById('bibs').innerHTML = RACES.map(r => bibHTML(r,{live:true})).join('');
+  const next = RACES.find(r => new Date(r.start) > now) || RACES[RACES.length-1];
+  document.getElementById('hero-bib').innerHTML = bibHTML(next,{live:false});
+
+  // Timeline: Dec 1 2026 → Dec 31 2027
+  const t0 = new Date('2026-12-01T00:00:00-08:00'), t1 = new Date('2027-12-31T23:59:59-08:00');
+  const pos = d => Math.min(100, Math.max(0, (d - t0) / (t1 - t0) * 100));
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  let html = '<div class="season-track"></div>';
+  html += months.map((m,i) => `<div class="season-month" style="left:${pos(new Date(2027,i,1))}%">${m}</div>`).join('');
+  html += RACES.map(r => `<div class="season-flag" style="left:${pos(new Date(r.start))}%;--band:${r.band}"><span>${esc(r.short)}</span><i></i><b></b></div>`).join('');
+  if (now >= t0 && now <= t1) html += `<div class="season-today" style="left:${pos(now)}%"><em>Today</em></div>`;
+  document.getElementById('season-line').innerHTML = html;
 }
 
-function computeBikePRs(rides){
-  const cats={
-    short:  rides.filter(r=>r.distance_category==='short'  && r.speed_mph!=null),
-    medium: rides.filter(r=>r.distance_category==='medium' && r.speed_mph!=null),
-    long:   rides.filter(r=>r.distance_category==='long'   && r.speed_mph!=null),
-    gran_fondo: rides.filter(r=>r.distance_category==='gran_fondo'),
-  };
-  const labels={short:'Short (< 10 mi)',medium:'City Ride (10–25 mi)',long:'Long Ride (25–50 mi)',gran_fondo:'Gran Fondo (50+ mi)'};
-  const result={};
-  Object.entries(cats).forEach(([cat,arr])=>{
-    if(!arr.length)return;
-    const best=arr.reduce((a,b)=>(b.speed_mph||0)>(a.speed_mph||0)?b:a);
-    result[cat]={...best,label:labels[cat]};
+function tickClocks(){
+  const now = Date.now();
+  document.querySelectorAll('[data-clock]').forEach(el => {
+    const ms = new Date(el.dataset.clock) - now;
+    if (ms > 0) el.textContent = clockText(ms);
   });
-  return result;
 }
 
-function renderBikePRs(rides){
-  document.getElementById('prs-title').textContent='Best Rides';
-  const prs=computeBikePRs(rides);
-  document.getElementById('prs-grid').innerHTML=Object.values(prs).map(pr=>`
-    <div class="pr-card">
-      <div class="pr-dist">${pr.label}</div>
-      <div class="pr-time">${pr.speed_mph} mph</div>
-      <div class="pr-date">${fmtFull(pr.date)} · ${pr.distance_miles.toFixed(1)} mi</div>
-      <div class="pr-name" title="${pr.name}">${pr.name}</div>
-    </div>`).join('');
+// ═══════════════════════════════════════════════════════════════
+// NUMBERS (always runs)
+// ═══════════════════════════════════════════════════════════════
+function renderFacts(){
+  const runs = app.runs, mi = app.run_stats.total_miles;
+  const elev = runs.reduce((s,r)=>s+(r.elevation_gain_ft||0),0);
+  const secs = runs.reduce((s,r)=>s+(r.moving_time||0),0);
+  document.getElementById('f1').textContent = num(Math.round(mi/26.2));
+  document.getElementById('f2').textContent = (mi/2853).toFixed(1);
+  document.getElementById('f3').textContent = num(Math.round(elev/29032));
+  document.getElementById('f4').textContent = (secs/86400).toFixed(1);
 }
 
-// ═══════════════════════════════════════════════════
-// GALLERY + LIGHTBOX
-// ═══════════════════════════════════════════════════
-const RUN_BASE = 'https://pateltales-photography.s3.us-east-2.amazonaws.com/shubpate-run/';
-const RUN_PHOTOS = [
-  { file: 'csrd1%20(1).jpg',            caption: 'CSRD Race Day' },
-  { file: 'RTG26_333.jpg',              caption: 'Run The Green · 2026' },
-  { file: 'RUNTHEGREEN-1079_websize.jpg', caption: 'Run The Green · Finish Line' },
-  { file: 'RUNTHEGREEN-251_websize%20(1).jpg', caption: 'Run The Green · On Course' },
-  { file: 'GFR_2024_1621.jpg',           caption: 'GFR 2024' },
-  { file: 'Screenshot_2023-11-07_at_2.01.04%20PM-transformed%20(1)_auto_x2.jpg', caption: 'Race Day · 2023' },
-  { file: '20260522-DSC08641.jpg',       caption: 'May 2026' },
-];
-const BIKE_BASE = 'https://pateltales-photography.s3.us-east-2.amazonaws.com/shubpate-bike/';
-const BIKE_PHOTOS = [
-  { file: 'IMG_4208.JPG',  caption: 'Out on the Road' },
-  { file: 'IMG_4322.JPG',  caption: 'Ride Day' },
-  { file: 'IMG_4484.JPG',  caption: 'In the Saddle' },
-  { file: 'IMG_4635.JPG',  caption: 'Miles on Miles' },
-  { file: 'dji_mimo_20260510_101802_20260510101802_1778453496695_photo.JPG', caption: 'Aerial View · May 2026' },
-];
+// ═══════════════════════════════════════════════════════════════
+// RECORDS
+// ═══════════════════════════════════════════════════════════════
+function renderRecords(){
+  const isRun = mode==='run';
+  document.getElementById('records-title').textContent = isRun ? 'Personal bests' : 'Fastest rides';
+  document.getElementById('records-note').textContent = isRun
+    ? 'Fastest pace at each distance, projected to the exact race length.'
+    : 'Highest average speed in each distance range.';
+  document.getElementById('records-col').textContent = isRun ? 'Time' : 'Speed';
+  const body = document.getElementById('records-body');
+  if (isRun) {
+    const labels = {'5k':'5K','10k':'10K','half_marathon':'Half marathon','marathon':'Marathon'};
+    const byDate = Object.fromEntries((app.runs||[]).map(r=>[r.date+'|'+r.name, r]));
+    body.innerHTML = Object.entries(app.prs||{}).map(([k,pr]) => {
+      const run = byDate[pr.date+'|'+pr.name];
+      const name = run ? `<a href="${esc(run.strava_url)}" target="_blank" rel="noopener">${esc(pr.name)}</a>` : esc(pr.name);
+      return `<tr><td class="r-dist">${labels[k]||esc(k)}</td><td class="r-time">${esc(pr.time)}</td><td class="r-date">${fmtDate(pr.date)}</td><td class="r-name">${name}</td></tr>`;
+    }).join('');
+  } else {
+    const cats = [['short','Under 10 mi'],['medium','10 to 25 mi'],['long','25 to 50 mi'],['gran_fondo','50 mi and up']];
+    body.innerHTML = cats.map(([c,l]) => {
+      const arr = app.rides.filter(r => r.distance_category===c && r.speed_mph);
+      if (!arr.length) return '';
+      const b = arr.reduce((a,x) => x.speed_mph > a.speed_mph ? x : a);
+      return `<tr><td class="r-dist">${l}</td><td class="r-time">${b.speed_mph} mph</td><td class="r-date">${fmtDate(b.date)}</td><td class="r-name"><a href="${esc(b.strava_url)}" target="_blank" rel="noopener">${esc(b.name)}</a>, ${b.distance_miles.toFixed(1)} mi</td></tr>`;
+    }).join('');
+  }
+}
 
+// ═══════════════════════════════════════════════════════════════
+// PHOTOS + LIGHTBOX
+// ═══════════════════════════════════════════════════════════════
 let lbIdx = 0;
-let activePhotos = RUN_PHOTOS, activeBase = RUN_BASE;
+const photoList = () => mode==='run' ? RUN_PHOTOS : BIKE_PHOTOS;
+const photoSrc = p => p.src || ((mode==='run' ? RUN_BASE : BIKE_BASE) + p.file);
 
-function openLightbox(i) {
-  lbIdx = i;
-  document.getElementById('lightbox-img').src = activeBase + activePhotos[i].file;
-  document.getElementById('lightbox-caption').textContent = activePhotos[i].caption;
-  document.getElementById('lightbox').classList.add('open');
-  document.body.style.overflow = 'hidden';
+function renderPhotos(){
+  document.getElementById('photos-title').textContent = mode==='run' ? 'On the course' : 'On the road';
+  document.getElementById('photo-grid').innerHTML = photoList().map((p,i) => `
+    <button type="button" class="photo" data-i="${i}" aria-label="Open photo: ${esc(p.caption)}">
+      <figure><img src="${esc(photoSrc(p))}" alt="${esc(p.caption)}" loading="lazy"><figcaption>${esc(p.caption)}</figcaption></figure>
+    </button>`).join('');
+  document.querySelectorAll('.photo').forEach(b => b.onclick = () => openLightbox(+b.dataset.i));
 }
-
-function closeLightbox() {
-  document.getElementById('lightbox').classList.remove('open');
-  document.body.style.overflow = '';
+function showLb(){
+  const p = photoList()[lbIdx];
+  const img = document.getElementById('lightbox-img');
+  img.src = photoSrc(p); img.alt = p.caption;
+  document.getElementById('lightbox-caption').textContent = p.caption;
 }
-
-function stepLightbox(dir) {
-  lbIdx = (lbIdx + dir + activePhotos.length) % activePhotos.length;
-  document.getElementById('lightbox-img').src = activeBase + activePhotos[lbIdx].file;
-  document.getElementById('lightbox-caption').textContent = activePhotos[lbIdx].caption;
-}
-
-function setupLightbox() {
+function openLightbox(i){ lbIdx=i; showLb(); document.getElementById('lightbox').classList.add('open'); document.body.style.overflow='hidden'; document.getElementById('lightbox-close').focus(); }
+function closeLightbox(){ document.getElementById('lightbox').classList.remove('open'); document.body.style.overflow=''; document.querySelector(`.photo[data-i="${lbIdx}"]`)?.focus(); }
+function stepLightbox(d){ const n=photoList().length; lbIdx=(lbIdx+d+n)%n; showLb(); }
+function setupLightbox(){
   document.getElementById('lightbox-close').onclick = closeLightbox;
   document.getElementById('lightbox-prev').onclick = () => stepLightbox(-1);
   document.getElementById('lightbox-next').onclick = () => stepLightbox(1);
-  document.getElementById('lightbox').addEventListener('click', e => {
-    if (e.target === document.getElementById('lightbox')) closeLightbox();
-  });
+  document.getElementById('lightbox').addEventListener('click', e => { if (e.target.id==='lightbox') closeLightbox(); });
   document.addEventListener('keydown', e => {
-    const lb = document.getElementById('lightbox');
-    if (!lb.classList.contains('open')) return;
-    if (e.key === 'Escape') closeLightbox();
-    if (e.key === 'ArrowLeft') stepLightbox(-1);
-    if (e.key === 'ArrowRight') stepLightbox(1);
+    if (!document.getElementById('lightbox').classList.contains('open')) return;
+    if (e.key==='Escape') closeLightbox();
+    if (e.key==='ArrowLeft') stepLightbox(-1);
+    if (e.key==='ArrowRight') stepLightbox(1);
   });
 }
 
-function renderGallery() {
-  const isRide = mode === 'ride';
-  activeBase = isRide ? BIKE_BASE : RUN_BASE;
-  activePhotos = isRide ? BIKE_PHOTOS : RUN_PHOTOS;
-  document.getElementById('gallery-label').textContent = isRide ? 'Ride Memories' : 'Race Memories';
-  document.getElementById('gallery-title').textContent = isRide ? 'On The Road' : 'On The Course';
-  const grid = document.getElementById('gallery-grid');
-  grid.classList.toggle('bike-gallery', isRide);
-  grid.innerHTML = activePhotos.map((p, i) => `
-    <div class="g-item" onclick="openLightbox(${i})">
-      <img src="${activeBase}${p.file}" alt="${p.caption}" loading="lazy">
-      <div class="g-item-overlay">
-        <span class="g-item-caption">${p.caption}</span>
-      </div>
-    </div>`).join('');
+// ═══════════════════════════════════════════════════════════════
+// CHARTS
+// ═══════════════════════════════════════════════════════════════
+function chartDefaults(){
+  if (!window.Chart) return false;
+  Chart.defaults.font.family = "'Libre Franklin', Arial, sans-serif";
+  Chart.defaults.font.size = 11;
+  Chart.defaults.color = C.ink2;
+  Chart.defaults.animation = reduceMotion ? false : Chart.defaults.animation;
+  Object.assign(Chart.defaults.plugins.tooltip, {
+    backgroundColor:C.ink, titleColor:'#AEBBB4', bodyColor:'#EEF1EC', padding:10, cornerRadius:4, displayColors:false,
+  });
+  return true;
+}
+const axisX = extra => ({ grid:{display:false}, border:{color:C.ink}, ticks:{maxRotation:0, autoSkipPadding:12}, ...extra });
+const axisY = extra => ({ grid:{color:C.rule}, border:{display:false}, ...extra });
+
+function buildPeriod(list, val=r=>r.distance_miles){
+  const today = new Date(); today.setHours(0,0,0,0);
+  if (period==='daily'){
+    const map = {}; list.forEach(r => map[r.date]=(map[r.date]||0)+val(r));
+    return Array.from({length:60},(_,i)=>{ const d=new Date(today); d.setDate(d.getDate()-(59-i)); const k=isoLocal(d);
+      return {label:d.toLocaleDateString('en-US',{month:'short',day:'numeric'}), v:map[k]||0}; });
+  }
+  if (period==='monthly'){
+    return Array.from({length:12},(_,i)=>{ const d=new Date(today.getFullYear(),today.getMonth()-(11-i),1);
+      const k=isoLocal(d).slice(0,7);
+      return {label:d.toLocaleDateString('en-US',{month:'short',year:'2-digit'}), v:list.filter(r=>r.date.startsWith(k)).reduce((s,r)=>s+val(r),0)}; });
+  }
+  const cy = today.getFullYear();
+  return Array.from({length:10},(_,i)=>{ const y=String(cy-9+i); return {label:y, v:list.filter(r=>r.date.startsWith(y)).reduce((s,r)=>s+val(r),0)}; });
 }
 
-// ═══════════════════════════════════════════════════
-// PROGRESS CHART (tabs: daily/monthly/yearly)
-// ═══════════════════════════════════════════════════
 function setPeriod(p){
-  period=p;
-  document.querySelectorAll('.period-tab').forEach(t=>t.classList.toggle('active',t.dataset.p===p));
+  period = p;
+  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.p===p));
   updateProgressChart();
 }
-
-function buildPeriodData(items, valFn=r=>r.distance_miles){
-  if(period==='daily'){
-    const today=new Date(); today.setHours(0,0,0,0);
-    const map={};
-    items.forEach(r=>{ map[r.date]=(map[r.date]||0)+valFn(r); });
-    return Array.from({length:60},(_,i)=>{
-      const d=new Date(today); d.setDate(d.getDate()-(59-i));
-      const iso=d.toISOString().split('T')[0];
-      return { label:d.toLocaleDateString('en-US',{month:'short',day:'numeric'}), miles:map[iso]||0, val:map[iso]||0 };
-    });
-  }
-  if(period==='monthly'){
-    const today=new Date();
-    return Array.from({length:12},(_,i)=>{
-      const d=new Date(today.getFullYear(),today.getMonth()-(11-i),1);
-      const key=d.toISOString().substring(0,7);
-      const val=items.filter(r=>r.date.startsWith(key)).reduce((s,r)=>s+valFn(r),0);
-      return { label:d.toLocaleDateString('en-US',{month:'short',year:'2-digit'}), miles:val, val };
-    });
-  }
-  // yearly — last 10
-  const curYr=new Date().getFullYear();
-  return Array.from({length:10},(_,i)=>{
-    const y=(curYr-9+i).toString();
-    const val=items.filter(r=>r.date.startsWith(y)).reduce((s,r)=>s+valFn(r),0);
-    return { label:y, miles:val, val };
-  });
-}
-
-const CHART_OPTS=(color)=>({
-  responsive:true, maintainAspectRatio:true,
-  plugins:{
-    legend:{display:false},
-    tooltip:{
-      backgroundColor:'#1C2333',borderColor:'#2A3344',borderWidth:1,
-      titleColor:'#64748B',bodyColor:color,
-      callbacks:{label:c=>`${c.parsed.y.toFixed(1)} miles`}
-    }
-  },
-  scales:{
-    x:{grid:{display:false},ticks:{color:'#64748B',font:{family:'IBM Plex Mono',size:9},maxTicksLimit:12,maxRotation:0},border:{color:'#2A3344'}},
-    y:{grid:{color:'rgba(42,51,68,.5)'},ticks:{color:'#64748B',font:{family:'IBM Plex Mono',size:9}},border:{color:'transparent',dash:[4,4]}}
-  }
-});
 
 function updateProgressChart(){
-  const items=mode==='run'?app.runs:app.rides;
-  const color=mode==='run'?'#22C55E':'#3B82F6';
-  const colorDim=mode==='run'?'rgba(34,197,94,.55)':'rgba(59,130,246,.55)';
-  const miles=buildPeriodData(items);
-  const elev=buildPeriodData(items, r=>r.elevation_gain_ft||0);
-
-  const titleMap={daily:'Miles per Day · Last 60',monthly:'Miles per Month · Last 12',yearly:'Miles per Year · Last 10'};
-  document.getElementById('progress-chart-title').textContent=titleMap[period];
-
-  const labels=miles.map(d=>d.label);
-  const milesData=miles.map(d=>+d.miles.toFixed(1));
-  const elevData=elev.map(d=>Math.round(d.val));
-
-  if(chartProgress){
-    chartProgress.data.labels=labels;
-    chartProgress.data.datasets[0].data=milesData;
-    chartProgress.data.datasets[0].backgroundColor=milesData.map(v=>v>0?colorDim:'rgba(42,51,68,.4)');
-    chartProgress.data.datasets[0].hoverBackgroundColor=color;
-    chartProgress.data.datasets[1].data=elevData;
-    chartProgress.data.datasets[1].borderColor=color==='#22C55E'?'#F59E0B':'#818cf8';
-    chartProgress.update();
-  } else {
-    const elevColor=color==='#22C55E'?'#F59E0B':'#818cf8';
-    chartProgress=new Chart(document.getElementById('chart-progress').getContext('2d'),{
-      type:'bar',
-      data:{
-        labels,
-        datasets:[
-          {
-            label:'Miles',
-            data:milesData,
-            backgroundColor:milesData.map(v=>v>0?colorDim:'rgba(42,51,68,.4)'),
-            hoverBackgroundColor:color,
-            borderRadius:3, borderSkipped:false,
-            yAxisID:'yMiles', order:2,
-          },
-          {
-            label:'Elevation (ft)',
-            data:elevData,
-            type:'line',
-            borderColor:elevColor, borderWidth:2,
-            pointRadius:0, tension:.35,
-            backgroundColor:'transparent',
-            yAxisID:'yElev', order:1,
-          }
-        ]
-      },
-      options:{
-        responsive:true, maintainAspectRatio:true,
-        plugins:{
-          legend:{display:false},
-          tooltip:{
-            backgroundColor:'#1C2333',borderColor:'#2A3344',borderWidth:1,
-            titleColor:'#64748B',bodyColor:'#E2E8F0',
-            callbacks:{
-              label:c=>c.datasetIndex===0
-                ?` ${c.parsed.y.toFixed(1)} miles`
-                :` ${c.parsed.y.toLocaleString()} ft elev`
-            }
-          }
-        },
-        scales:{
-          x:{grid:{display:false},ticks:{color:'#64748B',font:{family:'IBM Plex Mono',size:9},maxTicksLimit:12,maxRotation:0},border:{color:'#2A3344'}},
-          yMiles:{position:'left',grid:{color:'rgba(42,51,68,.5)'},ticks:{color:'#64748B',font:{family:'IBM Plex Mono',size:9}},border:{color:'transparent',dash:[4,4]}},
-          yElev:{position:'right',grid:{display:false},ticks:{color:'#64748B',font:{family:'IBM Plex Mono',size:9},callback:v=>`${(v/1000).toFixed(0)}k`},border:{color:'transparent'}}
-        }
-      }
-    });
-  }
-}
-
-// ═══════════════════════════════════════════════════
-// CUMULATIVE CHART
-// ═══════════════════════════════════════════════════
-function updateCumulativeChart(){
-  const items=mode==='run'?app.runs:app.rides;
-  const color=mode==='run'?'#22C55E':'#3B82F6';
-  const curYr=new Date().getFullYear().toString();
-  const curDoy=getDoy(new Date().toISOString().split('T')[0]);
-
-  const byYear={};
-  items.forEach(r=>{
-    const y=yr(r.date);
-    if(!byYear[y])byYear[y]={};
-    const d=getDoy(r.date);
-    byYear[y][d]=(byYear[y][d]||0)+r.distance_miles;
-  });
-
-  const years=Object.keys(byYear).sort();
-  const MDAYS=[1,32,60,91,121,152,182,213,244,274,305,335];
-  const MNAMES=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-
-  const datasets=years.map(y=>{
-    const age=parseInt(curYr)-parseInt(y);
-    const isCur=y===curYr;
-    const max=isCur?curDoy:365;
-    let sum=0;
-    const data=[];
-    for(let d=1;d<=max;d++){sum+=(byYear[y][d]||0);data.push({x:d,y:+sum.toFixed(1)});}
-    return{
-      label:y, data,
-      borderColor:isCur?color:age<=1?(mode==='run'?'rgba(34,197,94,.4)':'rgba(59,130,246,.4)'):age<=3?'rgba(100,116,139,.4)':'rgba(42,51,68,.5)',
-      borderWidth:isCur?2.5:1, pointRadius:0, tension:.2, backgroundColor:'transparent',
-    };
-  });
-
-  if(chartCumulative){
-    chartCumulative.data.datasets=datasets;
-    chartCumulative.update();
-  } else {
-    chartCumulative=new Chart(document.getElementById('chart-cumulative').getContext('2d'),{
-      type:'line', data:{datasets},
-      options:{
-        responsive:true, maintainAspectRatio:false, parsing:false,
-        plugins:{
-          legend:{display:true,position:'bottom',labels:{color:'#64748B',font:{family:'IBM Plex Mono',size:9},boxWidth:16,usePointStyle:true,pointStyle:'line',filter:i=>parseInt(curYr)-parseInt(i.text)<=5}},
-          tooltip:{backgroundColor:'#1C2333',borderColor:'#2A3344',borderWidth:1,titleColor:'#64748B',bodyColor:'#E2E8F0',callbacks:{title:i=>`Day ${i[0].parsed.x}`,label:c=>` ${c.dataset.label}: ${c.parsed.y.toFixed(0)} mi`}}
-        },
-        scales:{
-          x:{type:'linear',min:1,max:366,grid:{color:'rgba(42,51,68,.4)'},
-            ticks:{color:'#64748B',font:{family:'IBM Plex Mono',size:9},callback:v=>{const i=MDAYS.indexOf(v);return i>=0?MNAMES[i]:'';}},
-            afterBuildTicks:s=>{s.ticks=MDAYS.map(v=>({value:v}));},border:{color:'#2A3344'}},
-          y:{grid:{color:'rgba(42,51,68,.4)'},ticks:{color:'#64748B',font:{family:'IBM Plex Mono',size:9}},border:{color:'transparent'}}
-        }
-      }
-    });
-  }
-}
-
-
-// ═══════════════════════════════════════════════════
-// PACE / SPEED TREND  (scatter + rolling avg)
-// ═══════════════════════════════════════════════════
-function updatePaceChart(){
-  const isRun=mode==='run';
-  const color=isRun?'#22C55E':'#3B82F6';
-  const colorDot=isRun?'rgba(34,197,94,.25)':'rgba(59,130,246,.25)';
-
-  document.getElementById('pace-chart-title').textContent=
-    isRun?'Pace Over Time (min/mile)':'Speed Over Time (mph)';
-
-  const items=(isRun?app.runs:app.rides)
-    .filter(r=>r.distance_miles>1&&(isRun?r.pace:r.speed_mph))
-    .sort((a,b)=>a.date.localeCompare(b.date));
-
-  const yVal=r=>isRun?paceS(r.pace):r.speed_mph;
-
-  const dots=items.map(r=>({x:r.date,y:yVal(r),name:r.name,dist:r.distance_miles.toFixed(1)}));
-
-  // 25-run rolling average
-  const W=25;
-  const rolled=dots.map((_,i)=>{
-    const sl=dots.slice(Math.max(0,i-W+1),i+1);
-    return {x:_.x, y:parseFloat((sl.reduce((s,d)=>s+d.y,0)/sl.length).toFixed(isRun?0:1))};
-  });
-
-  const fmtY=v=>isRun?`${Math.floor(v/60)}:${(v%60).toString().padStart(2,'0')}/mi`:`${v} mph`;
-
-  const datasets=[
-    {
-      label:'Activity', data:dots, type:'scatter',
-      pointBackgroundColor:colorDot, pointBorderColor:'transparent',
-      pointRadius:3, pointHoverRadius:5, order:2,
-    },
-    {
-      label:`${W}-run avg`, data:rolled, type:'line',
-      borderColor:color, borderWidth:2.5,
-      pointRadius:0, tension:.3, backgroundColor:'transparent',
-      order:1,
-    }
-  ];
-
-  const scaleY=isRun?{
-    reverse:true, // lower pace = faster = better
-    grid:{color:'rgba(42,51,68,.5)'},
-    ticks:{color:'#64748B',font:{family:'IBM Plex Mono',size:9},
-      callback:v=>`${Math.floor(v/60)}:${(v%60).toString().padStart(2,'0')}`},
-    border:{color:'transparent',dash:[4,4]}
-  }:{
-    grid:{color:'rgba(42,51,68,.5)'},
-    ticks:{color:'#64748B',font:{family:'IBM Plex Mono',size:9},callback:v=>`${v} mph`},
-    border:{color:'transparent',dash:[4,4]}
+  if (!window.Chart) return;
+  const mi = buildPeriod(items()), el = buildPeriod(items(), r=>r.elevation_gain_ft||0);
+  document.getElementById('vol-title').textContent = {daily:'Miles per day, last 60 days', monthly:'Miles per month, last 12 months', yearly:'Miles per year, last 10 years'}[period];
+  const data = {
+    labels: mi.map(d=>d.label),
+    datasets: [
+      { label:'Miles', data:mi.map(d=>+d.v.toFixed(1)), backgroundColor:accentA(.8), hoverBackgroundColor:accent(), borderRadius:2, yAxisID:'y', order:2 },
+      { label:'Elevation', type:'line', data:el.map(d=>Math.round(d.v)), borderColor:C.ochre, borderWidth:2, pointRadius:0, pointHoverRadius:4, tension:.3, yAxisID:'y2', order:1 },
+    ]
   };
-
-  if(chartPace){
-    chartPace.data.datasets=datasets;
-    chartPace.options.scales.y=scaleY;
-    chartPace.update();
-  } else {
-    chartPace=new Chart(document.getElementById('chart-pace').getContext('2d'),{
-      type:'scatter', data:{datasets},
-      options:{
-        responsive:true, maintainAspectRatio:true,
-        plugins:{
-          legend:{display:true,position:'top',align:'end',labels:{color:'#64748B',font:{family:'IBM Plex Mono',size:9},boxWidth:20,usePointStyle:true}},
-          tooltip:{backgroundColor:'#1C2333',borderColor:'#2A3344',borderWidth:1,
-            titleColor:'#64748B',bodyColor:'#E2E8F0',
-            callbacks:{
-              title:i=>`${i[0].raw.name||i[0].raw.x}`,
-              label:i=>`${fmtY(i.raw.y)}  ·  ${i.raw.dist||''} mi`
-            }}
-        },
-        scales:{
-          x:{type:'category',grid:{display:false},ticks:{color:'#64748B',font:{family:'IBM Plex Mono',size:9},maxTicksLimit:10,maxRotation:0},border:{color:'#2A3344'}},
-          y:scaleY
-        }
-      }
-    });
-  }
-}
-
-// ═══════════════════════════════════════════════════
-// HEART RATE ZONES  (donut)
-// ═══════════════════════════════════════════════════
-function updateHRZonesChart(){
-  const items=app.runs.filter(r=>r.average_heartrate>0);
-  const zones=[0,0,0,0,0];
-  items.forEach(r=>{
-    const hr=r.average_heartrate;
-    if(hr<130)zones[0]++;
-    else if(hr<145)zones[1]++;
-    else if(hr<160)zones[2]++;
-    else if(hr<175)zones[3]++;
-    else zones[4]++;
+  if (charts.progress){ charts.progress.data = data; charts.progress.update(); return; }
+  charts.progress = new Chart(document.getElementById('chart-progress'), {
+    type:'bar', data,
+    options:{ maintainAspectRatio:false, interaction:{mode:'index', intersect:false},
+      plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:c => c.datasetIndex===0 ? `${c.parsed.y.toFixed(1)} miles` : `${num(c.parsed.y)} ft climbed` } } },
+      scales:{ x:axisX(), y:axisY({title:{display:true,text:'miles'}}), y2:{position:'right', grid:{display:false}, border:{display:false}, title:{display:true,text:'feet'}, ticks:{callback:v=>v>=1000?`${v/1000}k`:v}} } }
   });
-  const labels=['Z1 Recovery <130','Z2 Aerobic 130–145','Z3 Tempo 145–160','Z4 Threshold 160–175','Z5 Max 175+'];
-  const colors=['#1e3a5f','#2563eb','#22C55E','#F59E0B','#ef4444'];
-
-  if(chartHR){
-    chartHR.data.datasets[0].data=zones;
-    chartHR.update();
-  } else {
-    chartHR=new Chart(document.getElementById('chart-hr').getContext('2d'),{
-      type:'doughnut',
-      data:{labels,datasets:[{data:zones,backgroundColor:colors,borderColor:'#111827',borderWidth:3,hoverOffset:6}]},
-      options:{
-        responsive:true, maintainAspectRatio:true, cutout:'62%',
-        plugins:{
-          legend:{display:true,position:'bottom',labels:{color:'#64748B',font:{family:'IBM Plex Mono',size:9},boxWidth:12,padding:8}},
-          tooltip:{backgroundColor:'#1C2333',borderColor:'#2A3344',borderWidth:1,
-            callbacks:{label:c=>`${c.label}: ${c.parsed} runs (${((c.parsed/items.length)*100).toFixed(0)}%)`}}
-        }
-      }
-    });
-  }
 }
 
-// ═══════════════════════════════════════════════════
-// DISTANCE DISTRIBUTION  (horizontal bar)
-// ═══════════════════════════════════════════════════
+function updateCumulativeChart(){
+  if (!window.Chart) return;
+  const byYear = {};
+  items().forEach(r => { const y=yr(r.date), d=getDoy(r.date); (byYear[y] ||= {})[d] = (byYear[y][d]||0) + r.distance_miles; });
+  const cy = String(new Date().getFullYear()), cd = getDoy(isoLocal(new Date()));
+  const years = Object.keys(byYear).sort();
+  const datasets = years.map(y => {
+    const cur = y===cy, age = +cy - +y, max = cur ? cd : 366;
+    let sum=0; const data=[];
+    for (let d=1; d<=max; d++){ sum += byYear[y][d]||0; data.push({x:d, y:+sum.toFixed(1)}); }
+    return { label:y, data, pointRadius:0, tension:.15,
+      borderWidth: cur ? 3 : age===1 ? 1.75 : 1,
+      borderColor: cur ? accent() : age===1 ? accentA(.45) : 'rgba(23,36,31,.16)' };
+  });
+  // Label each line at its end instead of a legend.
+  const endLabels = { id:'endLabels', afterDatasetsDraw(ch){
+    const {ctx} = ch; ctx.save(); ctx.font = "600 11px 'Libre Franklin', Arial"; ctx.textBaseline='middle';
+    ch.data.datasets.forEach((ds,i) => {
+      const age = +cy - +ds.label; if (age > 3) return;
+      const meta = ch.getDatasetMeta(i), pt = meta.data[meta.data.length-1]; if (!pt) return;
+      ctx.fillStyle = age===0 ? accent() : C.ink2; ctx.fillText(ds.label, pt.x+6, pt.y);
+    }); ctx.restore(); } };
+  if (charts.cum){ charts.cum.data.datasets = datasets; charts.cum.update(); return; }
+  const MD=[1,32,60,91,121,152,182,213,244,274,305,335], MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  charts.cum = new Chart(document.getElementById('chart-cumulative'), {
+    type:'line', data:{datasets}, plugins:[endLabels],
+    options:{ maintainAspectRatio:false, parsing:false, layout:{padding:{right:40}},
+      interaction:{mode:'nearest', intersect:false},
+      plugins:{ legend:{display:false}, tooltip:{ callbacks:{ title:i=>{const d=new Date(2025,0,i[0].parsed.x);return d.toLocaleDateString('en-US',{month:'short',day:'numeric'});}, label:c=>`${c.dataset.label}: ${num(Math.round(c.parsed.y))} mi` } } },
+      scales:{ x:axisX({type:'linear', min:1, max:366, afterBuildTicks:s=>{s.ticks=MD.map(v=>({value:v}));}, ticks:{callback:v=>MN[MD.indexOf(v)]||''}}), y:axisY({title:{display:true,text:'miles'}}) } }
+  });
+}
+
+function updatePaceChart(){
+  if (!window.Chart) return;
+  const isRun = mode==='run';
+  document.getElementById('pace-title').textContent = isRun ? 'Pace over time' : 'Speed over time';
+  document.getElementById('pace-sub').textContent = isRun ? 'Every run over a mile, with a 25-run average. Faster is higher.' : 'Every ride over a mile, with a 25-ride average.';
+  const list = items().filter(r => r.distance_miles>1 && (isRun ? r.pace : r.speed_mph)).sort((a,b)=>a.date.localeCompare(b.date));
+  const yv = r => isRun ? paceS(r.pace) : r.speed_mph;
+  const dots = list.map(r => ({x:new Date(r.date+'T00:00:00').getTime(), y:yv(r), name:r.name, dist:r.distance_miles}));
+  const W=25, avg = dots.map((d,i)=>{ const s=dots.slice(Math.max(0,i-W+1),i+1); return {x:d.x, y:s.reduce((a,b)=>a+b.y,0)/s.length}; });
+  const fmt = v => isRun ? `${Math.floor(v/60)}:${pad(Math.round(v%60))}/mi` : `${v.toFixed(1)} mph`;
+  const datasets = [
+    { label:'Activity', data:dots, type:'scatter', pointBackgroundColor:accentA(.22), pointBorderWidth:0, pointRadius:2.5, pointHoverRadius:5 },
+    { label:'Average', data:avg, type:'line', borderColor:accent(), borderWidth:2.5, pointRadius:0, tension:.3 },
+  ];
+  const y = axisY({ reverse:isRun, ticks:{callback:v=>isRun?`${Math.floor(v/60)}:${pad(Math.round(v%60))}`:`${v}`}, title:{display:true,text:isRun?'min per mile':'mph'} });
+  if (charts.pace){ charts.pace.data.datasets = datasets; charts.pace.options.scales.y = y; charts.pace.update(); return; }
+  charts.pace = new Chart(document.getElementById('chart-pace'), {
+    type:'scatter', data:{datasets},
+    options:{ maintainAspectRatio:false,
+      plugins:{ legend:{display:false}, tooltip:{ filter:i=>i.datasetIndex===0, callbacks:{ title:i=>i[0].raw.name, label:i=>`${fmt(i.raw.y)}, ${i.raw.dist.toFixed(1)} mi, ${new Date(i.raw.x).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}` } } },
+      scales:{ x:axisX({type:'linear', ticks:{callback:v=>new Date(v).getFullYear(), maxTicksLimit:8}}), y } }
+  });
+}
+
+function updateHRChart(){
+  if (!window.Chart) return;
+  const runs = app.runs.filter(r => r.average_heartrate>0), z=[0,0,0,0,0];
+  runs.forEach(r => { const h=r.average_heartrate; z[h<130?0:h<145?1:h<160?2:h<175?3:4]++; });
+  const labels = ['Recovery, under 130','Aerobic, 130–145','Tempo, 145–160','Threshold, 160–175','Max, 175+'];
+  charts.hr = new Chart(document.getElementById('chart-hr'), {
+    type:'bar',
+    data:{ labels, datasets:[{ data:z, backgroundColor:['#A7C0D6','#5E8CB3','#3F6B45','#B07D24','#C62F2B'], borderRadius:2 }] },
+    options:{ indexAxis:'y', maintainAspectRatio:false,
+      plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:c=>`${num(c.parsed.x)} runs, ${Math.round(c.parsed.x/runs.length*100)}%` } } },
+      scales:{ x:axisY({ticks:{precision:0}}), y:{grid:{display:false}, border:{color:C.ink}, ticks:{color:C.ink}} } }
+  });
+}
+
 function updateDistChart(){
-  const isRun=mode==='run';
-  const items=isRun?app.runs:app.rides;
-  const color=isRun?'#22C55E':'#3B82F6';
-  const colorDim=isRun?'rgba(34,197,94,.55)':'rgba(59,130,246,.55)';
-
-  document.getElementById('dist-chart-title').textContent=
-    isRun?'Run Distance Distribution':'Ride Distance Distribution';
-
-  const cats=isRun
-    ?['marathon','half_marathon','15k','10k','5k','other']
-    :['century','gran_fondo','long','medium','short'];
-  const lbls=isRun
-    ?['Marathon (26.2+mi)','Half Marathon (13+mi)','15K (9+mi)','10K (5.5+mi)','5K (2.8+mi)','Short (<3mi)']
-    :['Century (100+mi)','Gran Fondo (50+mi)','Long (25+mi)','Medium (10+mi)','Short (<10mi)'];
-
-  const counts=cats.map(c=>items.filter(r=>r.distance_category===c).length);
-  const bgs=counts.map((v,i)=>i===0?color:colorDim);
-
-  if(chartDist){
-    chartDist.data.labels=lbls;
-    chartDist.data.datasets[0].data=counts;
-    chartDist.data.datasets[0].backgroundColor=bgs;
-    chartDist.data.datasets[0].hoverBackgroundColor=color;
-    chartDist.update();
-  } else {
-    chartDist=new Chart(document.getElementById('chart-dist').getContext('2d'),{
-      type:'bar',
-      data:{labels:lbls,datasets:[{data:counts,backgroundColor:bgs,hoverBackgroundColor:color,borderRadius:4,borderSkipped:false}]},
-      options:{
-        indexAxis:'y',
-        responsive:true, maintainAspectRatio:true,
-        plugins:{
-          legend:{display:false},
-          tooltip:{backgroundColor:'#1C2333',borderColor:'#2A3344',borderWidth:1,
-            titleColor:'#64748B',bodyColor:color,
-            callbacks:{label:c=>`${c.parsed.x} ${isRun?'runs':'rides'}`}}
-        },
-        scales:{
-          x:{grid:{color:'rgba(42,51,68,.5)'},ticks:{color:'#64748B',font:{family:'IBM Plex Mono',size:9}},border:{color:'transparent'}},
-          y:{grid:{display:false},ticks:{color:'#E2E8F0',font:{family:'IBM Plex Mono',size:9}},border:{color:'#2A3344'}}
-        }
-      }
-    });
-  }
+  if (!window.Chart) return;
+  const isRun = mode==='run';
+  document.getElementById('dist-sub').textContent = isRun ? 'Number of runs at each distance.' : 'Number of rides at each distance.';
+  const cats = isRun ? ['other','5k','10k','15k','half_marathon','marathon'] : ['short','medium','long','gran_fondo','century'];
+  const labels = isRun ? ['Under 3 mi','5K range','10K range','15K range','Half marathon','Marathon'] : ['Under 10 mi','10–25 mi','25–50 mi','50–100 mi','Century'];
+  const counts = cats.map(c => items().filter(r=>r.distance_category===c).length);
+  const data = { labels, datasets:[{ data:counts, backgroundColor:accentA(.8), hoverBackgroundColor:accent(), borderRadius:2 }] };
+  if (charts.dist){ charts.dist.data = data; charts.dist.update(); return; }
+  charts.dist = new Chart(document.getElementById('chart-dist'), {
+    type:'bar', data,
+    options:{ maintainAspectRatio:false,
+      plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:c=>`${num(c.parsed.y)} ${mode==='run'?'runs':'rides'}` } } },
+      scales:{ x:axisX({ticks:{color:C.ink}}), y:axisY({ticks:{precision:0}}) } }
+  });
 }
 
-// ═══════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════════
 // CALENDAR
-// ═══════════════════════════════════════════════════
-function renderCalendar(runs, rides){
-  const map={};
-  const add=(arr,type)=>arr.forEach(r=>{
-    if(!map[r.date])map[r.date]={rm:0,bm:0,isRace:false,names:[]};
-    if(type==='run'){map[r.date].rm+=r.distance_miles;if(r.is_race)map[r.date].isRace=true;}
-    else map[r.date].bm+=r.distance_miles;
-    map[r.date].names.push({n:r.name,t:type});
-  });
-  add(runs,'run'); add(rides,'ride');
-
-  const lv=(m,mx)=>m<=0?0:m<mx*.1?1:m<mx*.25?2:m<mx*.5?3:m<mx*.75?4:5;
-
-  const today=new Date(); today.setHours(0,0,0,0);
-  const start=new Date(today); start.setDate(start.getDate()-364); start.setDate(start.getDate()-start.getDay());
-
-  const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  const monthsEl=document.getElementById('cal-months');
-  monthsEl.innerHTML='';
-  const daysEl=document.getElementById('cal-days');
-  daysEl.innerHTML='';
-  ['','Mon','','Wed','','Fri',''].forEach(d=>daysEl.appendChild(Object.assign(document.createElement('div'),{className:'cal-day-lbl',textContent:d})));
-
-  const weeksEl=document.getElementById('cal-weeks');
-  weeksEl.innerHTML='';
-  let lastM=-1, lastCol=0, wIdx=0;
-
-  for(let cur=new Date(start);cur<=today;cur.setDate(cur.getDate()+7),wIdx++){
-    const week=[];
-    for(let d=0;d<7;d++){const c=new Date(cur);c.setDate(c.getDate()+d);week.push(c<=today?c.toISOString().split('T')[0]:null);}
-    const first=week.find(Boolean);
-    if(first){
-      const m=new Date(first+'T00:00:00').getMonth();
-      if(m!==lastM){
-        const sp=document.createElement('div'); sp.style.cssText=`width:${(wIdx-lastCol)*15}px;flex-shrink:0`;
-        monthsEl.appendChild(sp);
-        monthsEl.appendChild(Object.assign(document.createElement('div'),{className:'cal-month-lbl',textContent:MONTHS[m]}));
-        lastM=m; lastCol=wIdx;
-      }
+// ═══════════════════════════════════════════════════════════════
+function renderCalendar(){
+  const map = {};
+  const add = (arr,t) => arr.forEach(r => { const d = map[r.date] ||= {rm:0,bm:0,race:false,names:[]};
+    if (t==='run'){ d.rm+=r.distance_miles; if (r.is_race) d.race=true; } else d.bm+=r.distance_miles; d.names.push(r.name); });
+  add(app.runs,'run'); add(app.rides,'ride');
+  const lv = (m,mx) => m<=0?0 : m<mx*.15?1 : m<mx*.3?2 : m<mx*.5?3 : m<mx*.75?4 : 5;
+  const today = new Date(); today.setHours(0,0,0,0);
+  const start = new Date(today); start.setDate(start.getDate()-364); start.setDate(start.getDate()-start.getDay());
+  const MN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  document.getElementById('cal-days').innerHTML = ['','Mon','','Wed','','Fri',''].map(d=>`<div>${d}</div>`).join('');
+  const monthsEl = document.getElementById('cal-months'), weeksEl = document.getElementById('cal-weeks');
+  monthsEl.innerHTML = ''; weeksEl.innerHTML = '';
+  let lastM=-1, lastCol=0, w=0;
+  for (let cur=new Date(start); cur<=today; cur.setDate(cur.getDate()+7), w++){
+    const week = [];
+    for (let i=0;i<7;i++){ const c=new Date(cur); c.setDate(c.getDate()+i); week.push(c<=today ? isoLocal(c) : null); }
+    const first = week.find(Boolean);
+    const m = new Date(first+'T00:00:00').getMonth();
+    if (m!==lastM){
+      monthsEl.insertAdjacentHTML('beforeend', `<div style="width:${(w-lastCol)*15}px;flex-shrink:0"></div><div class="cal-month">${MN[m]}</div>`);
+      // keep the label's own width from pushing later labels right
+      const lbl = monthsEl.lastElementChild; lbl.style.width='0'; lbl.style.overflow='visible'; lbl.style.whiteSpace='nowrap';
+      lastM=m; lastCol=w;
     }
-    const wd=document.createElement('div'); wd.className='cal-week';
-    week.forEach(iso=>{
-      const cell=document.createElement('div'); cell.className='cal-cell';
-      if(iso){
-        const d=map[iso]||{rm:0,bm:0,isRace:false,names:[]};
-        if(d.rm>0||d.bm>0){
-          cell.classList.add('has-act');
-          if(d.isRace)cell.classList.add('is-race');
-          if(d.rm>0&&d.bm>0) cell.setAttribute('data-type','both');
-          else if(d.rm>0){cell.setAttribute('data-type','run');cell.setAttribute('data-level',lv(d.rm,18));}
-          else{cell.setAttribute('data-type','ride');cell.setAttribute('data-level',lv(d.bm,50));}
-          cell.addEventListener('mouseenter',e=>{
-            const pts=[];
-            if(d.rm>0)pts.push(`<span style="color:#22c55e">▶ ${d.rm.toFixed(1)} mi run</span>`);
-            if(d.bm>0)pts.push(`<span style="color:#3b82f6">⬡ ${d.bm.toFixed(1)} mi ride</span>`);
-            const ns=d.names.slice(0,2).map(x=>x.n).join(', ')+(d.names.length>2?` +${d.names.length-2}`:'');
-            showTip(e,`<span style="color:var(--text-muted)">${iso}</span><br>${pts.join('<br>')}<br><span style="font-size:.65rem">${ns}</span>`);
-          });
-          cell.addEventListener('mousemove',moveTip);
-          cell.addEventListener('mouseleave',hideTip);
-        }
-      } else { cell.style.visibility='hidden'; }
-      wd.appendChild(cell);
+    const col = document.createElement('div'); col.className='cal-week';
+    week.forEach(iso => {
+      const c = document.createElement('div'); c.className='cell';
+      if (!iso){ c.style.visibility='hidden'; col.appendChild(c); return; }
+      const d = map[iso];
+      if (d && (d.rm>0 || d.bm>0)){
+        c.classList.add('on'); if (d.race) c.classList.add('race');
+        if (d.rm>0 && d.bm>0) c.dataset.t='both';
+        else if (d.rm>0){ c.dataset.t='run'; c.dataset.l=lv(d.rm,16); }
+        else { c.dataset.t='ride'; c.dataset.l=lv(d.bm,50); }
+        const lines = [];
+        if (d.rm>0) lines.push(`${d.rm.toFixed(1)} mi run`);
+        if (d.bm>0) lines.push(`${d.bm.toFixed(1)} mi ride`);
+        const names = esc(d.names.slice(0,2).join(', ')) + (d.names.length>2 ? ` and ${d.names.length-2} more` : '');
+        c.addEventListener('mouseenter', e => showTip(e, `<span class="t-date">${fmtDate(iso,{weekday:'short',month:'short',day:'numeric'})}</span><br>${lines.join('<br>')}<br>${names}`));
+        c.addEventListener('mousemove', moveTip);
+        c.addEventListener('mouseleave', hideTip);
+      }
+      col.appendChild(c);
     });
-    weeksEl.appendChild(wd);
+    weeksEl.appendChild(col);
   }
 }
 
-// ═══════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════════
 // LOG
-// ═══════════════════════════════════════════════════
-function updateLog(){
-  const isRun=mode==='run';
-  document.getElementById('log-label').textContent=isRun?'Run Log':'Ride Log';
-  document.getElementById('log-title').textContent=isRun?'All Runs':'All Rides';
-
-  document.getElementById('t-head').innerHTML=`<tr>
-    <th data-sort="date">Date</th>
-    <th data-sort="name">Name</th>
-    <th data-sort="distance_miles">Miles</th>
-    <th data-sort="${isRun?'pace':'speed_mph'}">${isRun?'Pace':'Speed'}</th>
-    <th data-sort="elevation_gain_ft">Elev</th>
-    <th data-sort="average_heartrate">Avg HR</th>
-    <th></th>
-  </tr>`;
-
-  document.getElementById('f-dist').innerHTML=isRun
-    ?`<option value="">All Distances</option><option value="5k">5K</option><option value="10k">10K</option><option value="15k">15K</option><option value="half_marathon">Half Marathon</option><option value="marathon">Marathon</option><option value="other">Other</option>`
-    :`<option value="">All Distances</option><option value="short">Short (&lt;10 mi)</option><option value="medium">Medium</option><option value="long">Long</option><option value="gran_fondo">Gran Fondo</option><option value="century">Century</option>`;
-
-  const items=isRun?app.runs:app.rides;
-  const years=[...new Set(items.map(r=>yr(r.date)))].sort().reverse();
-  const yrSel=document.getElementById('f-year');
-  yrSel.innerHTML='<option value="">All Years</option>';
-  years.forEach(y=>{const o=document.createElement('option');o.value=o.textContent=y;yrSel.appendChild(o);});
-
-  allItems=items; sortKey='date'; sortDir=-1; curPage=1;
-  document.querySelectorAll('.log-table th').forEach(t=>t.classList.remove('sort-asc','sort-desc'));
-  document.querySelectorAll('.log-table th[data-sort]').forEach(th=>{
-    th.onclick=()=>{
-      sortDir=sortKey===th.dataset.sort?-sortDir:-1;
-      sortKey=th.dataset.sort;
-      document.querySelectorAll('.log-table th').forEach(t=>t.classList.remove('sort-asc','sort-desc'));
-      th.classList.add(sortDir===1?'sort-asc':'sort-desc');
-      curPage=1; renderTable();
-    };
+// ═══════════════════════════════════════════════════════════════
+function setupLog(){
+  const isRun = mode==='run';
+  document.getElementById('log-title').textContent = isRun ? 'Every run' : 'Every ride';
+  const cols = [['date','Date',''],['name','Name',''],['distance_miles','Miles','num'],[isRun?'pace':'speed_mph',isRun?'Pace':'Speed','num'],['elevation_gain_ft','Climb','num c-elev'],['average_heartrate','Avg HR','num c-hr']];
+  document.getElementById('t-head').innerHTML = '<tr>' + cols.map(([k,l,cls]) => `<th scope="col" class="${cls}" data-k="${k}"><button type="button">${l}</button></th>`).join('') + '</tr>';
+  document.querySelectorAll('#t-head th').forEach(th => th.querySelector('button').onclick = () => {
+    sortDir = sortKey===th.dataset.k ? -sortDir : (th.dataset.k==='name' ? 1 : -1);
+    sortKey = th.dataset.k; curPage=1; renderTable();
   });
-  document.querySelector('.log-table th[data-sort="date"]')?.classList.add('sort-desc');
+  document.getElementById('f-dist').innerHTML = isRun
+    ? '<option value="">All distances</option><option value="other">Under 3 mi</option><option value="5k">5K range</option><option value="10k">10K range</option><option value="15k">15K range</option><option value="half_marathon">Half marathon</option><option value="marathon">Marathon</option>'
+    : '<option value="">All distances</option><option value="short">Under 10 mi</option><option value="medium">10–25 mi</option><option value="long">25–50 mi</option><option value="gran_fondo">50–100 mi</option><option value="century">Century</option>';
+  const years = [...new Set(items().map(r=>yr(r.date)))].sort().reverse();
+  document.getElementById('f-year').innerHTML = '<option value="">All years</option>' + years.map(y=>`<option>${y}</option>`).join('');
+  allItems = items(); sortKey='date'; sortDir=-1;
   applyFilters();
 }
-
 function applyFilters(){
-  const q=document.getElementById('f-search').value.toLowerCase();
-  const y=document.getElementById('f-year').value;
-  const d=document.getElementById('f-dist').value;
-  filtered=allItems.filter(r=>
-    (!q||r.name.toLowerCase().includes(q))&&
-    (!y||yr(r.date)===y)&&
-    (!d||r.distance_category===d)
-  );
-  curPage=1; renderTable();
+  const q = document.getElementById('f-search').value.trim().toLowerCase();
+  const y = document.getElementById('f-year').value, d = document.getElementById('f-dist').value;
+  filtered = allItems.filter(r => (!q || r.name.toLowerCase().includes(q)) && (!y || yr(r.date)===y) && (!d || r.distance_category===d));
+  curPage = 1; renderTable();
 }
-
 function renderTable(){
-  const isRun=mode==='run';
-  const sorted=[...filtered].sort((a,b)=>{
-    let va=a[sortKey],vb=b[sortKey];
-    if(sortKey==='pace'){va=paceS(va);vb=paceS(vb);}
-    if(va==null)return 1;if(vb==null)return-1;
-    return va<vb?-sortDir:va>vb?sortDir:0;
+  const isRun = mode==='run';
+  document.querySelectorAll('#t-head th').forEach(th => th.dataset.k===sortKey ? th.setAttribute('aria-sort', sortDir===1?'ascending':'descending') : th.removeAttribute('aria-sort'));
+  const sorted = [...filtered].sort((a,b) => {
+    let va=a[sortKey], vb=b[sortKey];
+    if (sortKey==='pace'){ va=a.pace?paceS(a.pace):null; vb=b.pace?paceS(b.pace):null; }
+    if (va==null) return 1; if (vb==null) return -1;
+    if (typeof va==='string') return va.localeCompare(vb)*sortDir;
+    return (va-vb)*sortDir;
   });
-  const slice=sorted.slice((curPage-1)*PAGE,curPage*PAGE);
-  const speedCell=isRun
-    ?r=>`<td class="td-mono">${r.pace?r.pace+'/mi':'—'}</td>`
-    :r=>`<td class="td-mono">${r.speed_mph?r.speed_mph+' mph':'—'}</td>`;
-  document.getElementById('t-body').innerHTML=slice.map(r=>`
-    <tr class="${r.is_race?'is-race':''}">
-      <td class="td-date">${fmtShort(r.date)}</td>
-      <td class="td-name" title="${r.name}">${r.name}</td>
-      <td class="td-mi">${r.distance_miles.toFixed(1)}</td>
-      ${speedCell(r)}
-      <td class="td-mono">${r.elevation_gain_ft?r.elevation_gain_ft+' ft':'—'}</td>
-      <td class="td-mono">${r.average_heartrate?Math.round(r.average_heartrate)+' bpm':'—'}</td>
-      <td><a href="${r.strava_url}" target="_blank" rel="noopener" class="strava-lnk">↗</a></td>
-    </tr>`).join('');
-  renderPag(sorted.length);
+  const slice = sorted.slice((curPage-1)*PAGE, curPage*PAGE);
+  document.getElementById('t-body').innerHTML = slice.map(r => `
+    <tr class="${r.is_race?'race':''}">
+      <td class="c-date">${fmtDate(r.date)}</td>
+      <td class="c-name"><a href="${esc(r.strava_url)}" target="_blank" rel="noopener">${esc(r.name)}</a></td>
+      <td class="num c-mi">${r.distance_miles.toFixed(1)}</td>
+      <td class="num">${isRun ? (r.pace ? r.pace+'/mi' : '–') : (r.speed_mph ? r.speed_mph+' mph' : '–')}</td>
+      <td class="num c-elev">${r.elevation_gain_ft ? num(r.elevation_gain_ft)+' ft' : '–'}</td>
+      <td class="num c-hr">${r.average_heartrate ? Math.round(r.average_heartrate)+' bpm' : '–'}</td>
+    </tr>`).join('') || `<tr><td colspan="6">No ${isRun?'runs':'rides'} match these filters. Clear the search or pick another year.</td></tr>`;
+  renderPager(sorted.length);
+}
+function renderPager(total){
+  const pages = Math.ceil(total/PAGE), el = document.getElementById('pager');
+  const info = `<span>${num(total)} ${mode==='run'?'runs':'rides'}${pages>1?`, page ${curPage} of ${pages}`:''}</span>`;
+  if (pages<=1){ el.innerHTML = info; return; }
+  const p = curPage, range = pages<=7 ? Array.from({length:pages},(_,i)=>i+1)
+    : [1, ...(p>3?['…']:[]), ...Array.from({length:3},(_,i)=>p-1+i).filter(x=>x>1&&x<pages), ...(p<pages-2?['…']:[]), pages];
+  el.innerHTML = info + '<div class="pager-btns">'
+    + `<button type="button" data-p="${p-1}" ${p===1?'disabled':''} aria-label="Previous page">←</button>`
+    + range.map(x => x==='…' ? '<span>…</span>' : `<button type="button" data-p="${x}" ${x===p?'aria-current="page"':''}>${x}</button>`).join('')
+    + `<button type="button" data-p="${p+1}" ${p===pages?'disabled':''} aria-label="Next page">→</button></div>`;
+  el.querySelectorAll('button[data-p]').forEach(b => b.onclick = () => { curPage=+b.dataset.p; renderTable(); document.getElementById('log').scrollIntoView({block:'start'}); });
 }
 
-function renderPag(total){
-  const pages=Math.ceil(total/PAGE);
-  const el=document.getElementById('pagination');
-  if(pages<=1){el.innerHTML=`<span class="pg-info">${total.toLocaleString()} activities</span>`;return;}
-  const range=pages<=7?Array.from({length:pages},(_,i)=>i+1):
-    (()=>{const p=curPage,a=[1];if(p>3)a.push('…');for(let i=Math.max(2,p-1);i<=Math.min(pages-1,p+1);i++)a.push(i);if(p<pages-2)a.push('…');a.push(pages);return a;})();
-  el.innerHTML=
-    `<button class="pg-btn" onclick="goPage(${curPage-1})" ${curPage===1?'disabled':''}>←</button>`+
-    range.map(p=>p==='…'?`<span class="pg-info">…</span>`:`<button class="pg-btn ${p===curPage?'active':''}" onclick="goPage(${p})">${p}</button>`).join('')+
-    `<button class="pg-btn" onclick="goPage(${curPage+1})" ${curPage===pages?'disabled':''}>→</button>`+
-    `<span class="pg-info">${total.toLocaleString()} activities</span>`;
-}
-
-function goPage(p){
-  const pages=Math.ceil(filtered.length/PAGE);
-  if(p<1||p>pages)return;
-  curPage=p; renderTable();
-  document.getElementById('log').scrollIntoView({behavior:'smooth',block:'start'});
-}
-
-// ═══════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════════
 // INIT
-// ═══════════════════════════════════════════════════
-async function init(data){
-  app=data;
-  // Compatibility with old data format
-  if(!app.rides)app.rides=[];
-  if(!app.ride_stats)app.ride_stats={total_rides:0,total_miles:0,years_active:0};
-  if(!app.run_stats)app.run_stats={total_runs:app.stats?.total_runs||0,total_miles:app.stats?.total_miles||0,total_races:app.stats?.total_races||0,years_active:app.stats?.years_running||0};
+// ═══════════════════════════════════════════════════════════════
+function init(data){
+  app = data;
+  app.runs ||= []; app.rides ||= [];
+  app.run_stats ||= {total_runs:app.runs.length,total_miles:0,total_races:0,years_active:0};
+  app.ride_stats ||= {total_rides:app.rides.length,total_miles:0,years_active:0};
 
-  // Show when the data was actually synced from Strava (not today's date).
-  document.getElementById('footer-date').textContent=app.synced_at
-    ?'Data updated '+new Date(app.synced_at).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})
-    :'';
+  document.getElementById('footer-date').textContent = app.synced_at
+    ? 'Strava data updated ' + new Date(app.synced_at).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})
+    : '';
 
-  renderHero(app.athlete);
-  updateHeroStats();
-  updateFacts();
-  renderRunPRs(app.prs||{});
-  renderGallery();
-  setupLightbox();
-  renderCalendar(app.runs||[],app.rides||[]);
-  updateProgressChart();
-  updateCumulativeChart();
-  updatePaceChart();
-  updateHRZonesChart();
-  updateDistChart();
-  updateLog();
-  setupReveal();
-  setupCursorGlow();
+  renderHero(); renderSeason(); renderFacts(); renderRecords(); renderPhotos(); setupLightbox();
+  renderCalendar(); setupLog();
+  if (chartDefaults()){ updateProgressChart(); updateCumulativeChart(); updatePaceChart(); updateHRChart(); updateDistChart(); }
+  setInterval(tickClocks, 1000);
 
-  document.getElementById('f-search').addEventListener('input',applyFilters);
-  document.getElementById('f-year').addEventListener('change',applyFilters);
-  document.getElementById('f-dist').addEventListener('change',applyFilters);
+  document.querySelectorAll('.toggle button').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+  document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => setPeriod(b.dataset.p));
+  document.getElementById('f-search').addEventListener('input', applyFilters);
+  document.getElementById('f-year').addEventListener('change', applyFilters);
+  document.getElementById('f-dist').addEventListener('change', applyFilters);
 
-  const el=document.getElementById('loading');
-  el.classList.add('out');
-  setTimeout(()=>el.remove(),500);
+  const l = document.getElementById('loading'); l.classList.add('out'); setTimeout(()=>l.remove(), 450);
 }
 
 fetch('./strava-data.json')
-  .then(r=>r.json())
+  .then(r => { if (!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
   .then(init)
-  .catch(err=>{
-    console.error(err);
-    document.getElementById('loading').innerHTML=
-      '<p style="color:#64748B;font-family:monospace;font-size:.8rem">Failed to load Strava data</p>';
-  });
+  .catch(err => { console.error(err); document.getElementById('loading').textContent = "Couldn't load the Strava data. Refresh the page to try again."; });
 </script>
-
-<!-- ── LIGHTBOX ── -->
-<div id="lightbox" role="dialog" aria-modal="true">
-  <button id="lightbox-close" aria-label="Close">&#10005;</button>
-  <button id="lightbox-prev" aria-label="Previous">&#8592;</button>
-  <img id="lightbox-img" src="" alt="">
-  <button id="lightbox-next" aria-label="Next">&#8594;</button>
-  <div id="lightbox-caption"></div>
-</div>
 </body>
 </html>

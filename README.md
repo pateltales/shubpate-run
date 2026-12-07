@@ -63,6 +63,7 @@ shubpate-run/
 ├── index.html          # Entire website (HTML + CSS + JS, single file)
 ├── strava-data.json    # Fetched Strava data — source of truth for the site
 ├── fetch-strava.mjs    # Node.js script to pull fresh data from Strava API
+├── photos/             # Race photos served straight from this repo
 ├── .github/workflows/  # sync-strava.yml — scheduled Strava sync
 ├── CNAME               # run.pateltales.com — GitHub Pages custom domain
 └── README.md           # This file
@@ -70,69 +71,68 @@ shubpate-run/
 
 ---
 
-## Site Architecture
+## Site Architecture (V2)
 
 The site is a **single static HTML file** — no framework, no build tooling. It loads `strava-data.json` at runtime via `fetch()` and renders everything in the browser.
+
+**Design:** fog-paper background, fir-green ink, moss green for runs, lake blue for rides, bib red reserved for races. Display type is *Big Shoulders Display*; text is *Libre Franklin*. Upcoming races are drawn as race bibs whose number is the day count.
 
 ### Dependencies (CDN only)
 
 | Library | Version | Purpose |
 |---|---|---|
 | Chart.js | 4.4.0 | All charts |
-| Google Fonts | — | Playfair Display, Space Grotesk, Inter, IBM Plex Mono |
+| Google Fonts | — | Big Shoulders Display, Libre Franklin |
 
 ### Page Sections (top → bottom)
 
 | Section | ID | Description |
 |---|---|---|
-| Nav | `nav` | Logo, page links, last-run pill |
-| Hero | `#hero` | Full-bleed race photo background, name, headline stats, run/ride mode toggle |
-| Fun Facts | `#facts` | Computed trivia — marathons equivalent, coast-to-coast crossings, Everest climbs, days on feet |
-| Gallery | `#gallery` | Race photos from S3, masonry grid, full-screen lightbox |
-| PRs | `#prs` | Personal records (5K / 10K / Half / Full) — hidden in ride mode |
-| Progress Charts | `#progress` | 6 charts (see below) — all update on mode/period change |
-| Activity Calendar | `#activity` | GitHub-style heatmap, last 52 weeks, shows runs + rides simultaneously |
-| Achievements | `#achievements` | Auto-computed milestone badges |
-| Run / Ride Log | `#log` | Full paginated table with search, year filter, distance filter, sortable columns |
-| Footer | — | Links to pateltales.com and Strava |
+| Nav | `.nav` | Name, section links, Runs / Rides toggle |
+| Hero | — | Name, totals, latest activity, hero photo with the next race's bib pinned on it |
+| 2027 season | `#season` | Timeline of the year plus one bib per race with a live countdown |
+| Numbers | `#numbers` | Marathons' worth of miles, Seattle → NYC trips, Everest climbs, days moving |
+| Records | `#records` | Personal bests (runs) or fastest rides, as a results table |
+| Photos | `#photos` | Masonry gallery with captions and a full-screen viewer |
+| Training | `#training` | Five charts (below); the volume chart has 60 days / 12 months / 10 years tabs |
+| Calendar | `#calendar` | Heatmap of the last 52 weeks, runs and rides together, race days outlined |
+| Log | `#log` | Every activity: search, year and distance filters, sortable columns, pages of 25 |
 
 ### Charts
 
-All charts respond to the **Run / Ride mode toggle**. The first row also responds to the **period tabs** (Last 60 Days / Last 12 Months / Last 10 Years).
+All charts except heart-rate zones follow the **Runs / Rides toggle**.
 
 | Chart | Type | What it shows |
 |---|---|---|
-| Miles + Elevation | Bar + Line (dual axis) | Volume bars (left axis) overlaid with elevation gain line (right axis) |
-| Cumulative Miles by Year | Multi-line | Running total of miles per day-of-year, one line per year — current year highlighted |
-| Pace / Speed Over Time | Scatter + Line | Every run as a dot, 25-run rolling average as a smooth line. Y-axis inverted so faster = higher |
-| Heart Rate Zones | Doughnut | Distribution of runs across Z1–Z5 HR zones (runs with HR data only) |
-| Distance Distribution | Horizontal Bar | Count of runs/rides per distance category |
+| Volume | Bar + line | Miles as bars, elevation gain as a line (second axis) |
+| Year against year | Multi-line | Running total of miles through each year; current year bold, lines labelled at their ends |
+| Pace / speed over time | Scatter + line | Every activity over a mile, plus a 25-activity average. Pace axis inverted so faster is higher |
+| Heart rate zones | Horizontal bar | Runs by average heart rate, five zones |
+| How far, how often | Bar | Count of activities in each distance category |
 
-### JavaScript State
+### Race countdowns
+
+Edit the `RACES` array at the top of the `<script>` in `index.html`:
 
 ```js
-let app      // the full strava-data.json object
-let mode     // 'run' | 'ride' — toggled by the mode buttons
-let period   // 'daily' | 'monthly' | 'yearly' — toggled by period tabs
+{ name:'Seattle Marathon', event:'Full marathon', start:'2027-11-28T07:00:00-08:00', startKnown:true,
+  place:'Seattle, over Thanksgiving weekend', band:'#C62F2B', short:'Seattle', url:'…' }
 ```
 
-`setMode(m)` switches between run and ride views — updates body class (CSS accent color), chart colors, log columns, and all chart data.
-
-`setPeriod(p)` rebuilds the volume + elevation chart for the selected time window.
+- `start` needs the Pacific offset: `-08:00` in winter, `-07:00` from mid-March to early November.
+- If the start time isn't announced, use `T00:00:00` and `startKnown:false` — the bib then shows the date only.
+- `band` is the bib's header color; `short` is the label on the season timeline.
+- The next upcoming race is pinned to the hero photo automatically. After a race, its bib shows a check mark and links to that day's run on Strava with its time.
+- The season timeline spans Dec 2026 – Dec 2027; update `t0` / `t1` in `renderSeason()` for a new season.
 
 ### Photo Gallery
 
-Race photos are hosted on AWS S3 (`pateltales-photography` bucket, `us-east-run/` prefix, public read). The `PHOTOS` array in `index.html` lists each filename and caption. To add a new photo:
+Photos come from two places, set per entry in `RUN_PHOTOS` / `BIKE_PHOTOS`:
 
-1. Upload the image to `s3://pateltales-photography/shubpate-run/`
-2. Add an entry to the `PHOTOS` array in `index.html`:
-   ```js
-   { file: 'your-photo.jpg', caption: 'Race Name · Year' }
-   ```
-3. URL-encode any spaces or parentheses in the filename (space → `%20`, `(` → `%28`, `)` → `%29`).
-4. Commit and push.
+- **In this repo** (simplest): put the image in `photos/` (resize to ~2000 px on the long side) and add `{ src: 'photos/your-photo.jpg', caption: 'Race name, year' }`.
+- **On S3** (`pateltales-photography` bucket, `shubpate-run/` or `shubpate-bike/` prefix): add `{ file: 'your-photo.jpg', caption: '…' }`, URL-encoding spaces and parentheses (`%20`, `%28`, `%29`).
 
-The gallery grid layout adjusts automatically — the first photo spans the full height (good for portrait/vertical shots), remaining photos fill the grid.
+The grid is a masonry layout, so any number of photos and any mix of portrait and landscape works. `HERO_PHOTO` sets the large photo at the top for each mode.
 
 ---
 
