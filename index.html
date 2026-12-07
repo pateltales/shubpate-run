@@ -53,6 +53,7 @@
     a { color:inherit; }
     :focus-visible { outline:2px solid var(--accent); outline-offset:3px; border-radius:2px; }
     img { display:block; max-width:100%; }
+    .visually-hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
     .wrap { max-width:var(--wrap); margin:0 auto; padding:0 var(--gutter); }
 
     /* ═══ LOADING ═══ */
@@ -78,6 +79,44 @@
     .nav-links { display:flex; gap:1.4rem; margin-right:auto; }
     .nav-links a { text-decoration:none; font-size:.9rem; color:var(--ink-2); font-weight:500; }
     .nav-links a:hover { color:var(--ink); text-decoration:underline; text-underline-offset:4px; }
+    /* ═══ SYNC (owner only) ═══ */
+    .sync-btn {
+      display:inline-flex; align-items:center; gap:.4rem;
+      font:600 .85rem var(--text); color:var(--ink); background:transparent;
+      border:1.5px solid var(--ink); border-radius:999px; padding:.3rem .8rem .3rem .65rem; cursor:pointer;
+    }
+    .sync-btn[hidden] { display:none; }
+    .sync-btn:hover:not(:disabled) { background:var(--ink); color:var(--paper); }
+    .sync-btn:disabled { opacity:.6; cursor:progress; }
+    .sync-btn svg { width:15px; height:15px; }
+    .sync-btn.spin svg { animation:spin 1s linear infinite; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .sync-btn.spin svg { animation:none; } }
+    #sync-status {
+      position:fixed; left:50%; bottom:1.4rem; transform:translateX(-50%); z-index:400;
+      background:#22332C; color:var(--ink); border:1px solid #34463F; border-radius:6px;
+      padding:.65rem 1rem; font-size:.9rem; max-width:min(92vw,460px); box-shadow:0 10px 30px -10px rgba(0,0,0,.6);
+    }
+    #sync-status[hidden] { display:none; }
+    #sync-status a { color:var(--accent); font-weight:600; }
+    #sync-dialog {
+      margin:auto; border:1px solid var(--rule); border-radius:8px; background:var(--surface); color:var(--ink);
+      padding:1.5rem; width:min(92vw,480px);
+    }
+    #sync-dialog::backdrop { background:rgba(0,0,0,.6); }
+    #sync-dialog h3 { font-family:var(--display); font-weight:800; font-size:1.6rem; text-transform:uppercase; line-height:1; margin-bottom:.8rem; }
+    #sync-dialog p, #sync-dialog ol { font-size:.9rem; color:var(--ink-2); margin-bottom:.8rem; }
+    #sync-dialog ol { padding-left:1.2rem; }
+    #sync-dialog input {
+      width:100%; font:inherit; font-size:.9rem; color:var(--ink); background:var(--paper);
+      border:1.5px solid var(--rule); border-radius:4px; padding:.55rem .7rem; margin-bottom:1rem;
+    }
+    #sync-dialog input:focus { border-color:var(--ink); outline:none; }
+    .dlg-btns { display:flex; gap:.6rem; justify-content:flex-end; flex-wrap:wrap; }
+    .dlg-btns button { font:600 .85rem var(--text); border-radius:999px; padding:.4rem 1rem; cursor:pointer; border:1.5px solid var(--ink); background:transparent; color:var(--ink); }
+    .dlg-btns button.primary { background:var(--ink); color:var(--paper); }
+    .dlg-btns button.danger { border-color:var(--bib); color:var(--bib); margin-right:auto; }
+
     .toggle {
       display:inline-flex; border:1.5px solid var(--ink); border-radius:999px; padding:2px;
     }
@@ -392,6 +431,11 @@
       .results .r-name { display:none; }
     }
     @media (max-width:560px) {
+      .nav .wrap { gap:.6rem; }
+      .wordmark { margin-right:auto; font-size:1.3rem; }
+      .sync-btn { padding:.4rem; }
+      .sync-btn span { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+      .toggle button { padding:.3rem .7rem; }
       .bibs { grid-template-columns:1fr; max-width:320px; margin:0 auto; }
       .facts { grid-template-columns:1fr; }
       .fact + .fact { border-left:0; padding-left:0; }
@@ -409,6 +453,26 @@
 
 <div id="loading">Loading Strava data…</div>
 <div id="tip" role="tooltip"></div>
+<div id="sync-status" role="status" aria-live="polite" hidden></div>
+<dialog id="sync-dialog" aria-labelledby="sync-dlg-title">
+  <form method="dialog" id="sync-form">
+    <h3 id="sync-dlg-title">Turn on the Sync button</h3>
+    <p>The button starts the Strava sync on GitHub. It needs a GitHub key that is saved only in this browser, never on the site.</p>
+    <ol>
+      <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → new fine-grained token</a>.</li>
+      <li>Repository access: only <b>pateltales/shubpate-run</b>.</li>
+      <li>Permissions: <b>Actions → Read and write</b>. Nothing else.</li>
+      <li>Generate it and paste it below.</li>
+    </ol>
+    <label for="sync-token" class="visually-hidden">GitHub token</label>
+    <input id="sync-token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
+    <div class="dlg-btns">
+      <button type="button" class="danger" id="sync-forget">Remove key</button>
+      <button type="button" id="sync-cancel">Cancel</button>
+      <button type="submit" class="primary" id="sync-save">Save key</button>
+    </div>
+  </form>
+</dialog>
 
 <header class="nav">
   <div class="wrap">
@@ -420,6 +484,10 @@
       <a href="#training">Training</a>
       <a href="#log">Log</a>
     </nav>
+    <button type="button" class="sync-btn" id="sync-btn" hidden title="Pull the latest activities from Strava">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.2M3 12a9 9 0 0 1 15.5-6.2"/><path d="M18.5 2v4h-4M5.5 22v-4h4"/></svg>
+      <span>Sync</span>
+    </button>
     <div class="toggle" role="group" aria-label="Show runs or rides">
       <button type="button" data-mode="run" aria-pressed="true">Runs</button>
       <button type="button" data-mode="ride" aria-pressed="false">Rides</button>
@@ -1166,6 +1234,128 @@ function renderPager(total){
 }
 
 // ═══════════════════════════════════════════════════════════════
+// SYNC BUTTON (owner only)
+// Hidden until a GitHub fine-grained token (Actions: read & write on
+// this repo) is saved in this browser via run.pateltales.com/#sync-setup.
+// The token never leaves this browser except to call api.github.com.
+// ═══════════════════════════════════════════════════════════════
+const GH = { repo:'pateltales/shubpate-run', workflow:'sync-strava.yml', ref:'main' };
+const TOKEN_KEY = 'strava-sync-token';
+const store = {
+  get(){ try { return localStorage.getItem(TOKEN_KEY) || ''; } catch { return ''; } },
+  set(v){ try { localStorage.setItem(TOKEN_KEY, v); return true; } catch { return false; } },
+  clear(){ try { localStorage.removeItem(TOKEN_KEY); } catch {} },
+};
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let statusTimer = null;
+
+function syncStatus(html, sticky){
+  const el = document.getElementById('sync-status');
+  clearTimeout(statusTimer);
+  if (!html){ el.hidden = true; return; }
+  el.innerHTML = html; el.hidden = false;
+  if (!sticky) statusTimer = setTimeout(() => el.hidden = true, 8000);
+}
+
+async function gh(path, opts={}){
+  const res = await fetch(`https://api.github.com/repos/${GH.repo}${path}`, {
+    ...opts,
+    headers:{ 'Accept':'application/vnd.github+json', 'Authorization':`Bearer ${store.get()}`, 'X-GitHub-Api-Version':'2022-11-28', ...(opts.headers||{}) },
+  });
+  if (res.status===401 || res.status===403 || res.status===404) {
+    const e = new Error('auth'); e.status = res.status; throw e;
+  }
+  if (!res.ok) throw new Error(`GitHub answered ${res.status}`);
+  return res.status===204 ? null : res.json();
+}
+
+async function runSync(){
+  const btn = document.getElementById('sync-btn');
+  btn.disabled = true; btn.classList.add('spin');
+  const started = Date.now();
+  const before = app.synced_at || '';
+  try {
+    syncStatus('Asking GitHub to sync with Strava…', true);
+    await gh(`/actions/workflows/${GH.workflow}/dispatches`, { method:'POST', body:JSON.stringify({ ref:GH.ref }) });
+
+    // Find the run we just started, then wait for it to finish (usually under a minute).
+    let run = null;
+    for (let i = 0; i < 60; i++) {
+      await sleep(4000);
+      const r = await gh(`/actions/workflows/${GH.workflow}/runs?event=workflow_dispatch&per_page=1`);
+      const latest = r.workflow_runs && r.workflow_runs[0];
+      if (latest && Date.parse(latest.created_at) >= started - 15000) run = latest;
+      if (run) {
+        syncStatus(run.status==='completed' ? 'Sync finished.' : 'Pulling your latest activities from Strava…', true);
+        if (run.status==='completed') break;
+      }
+    }
+    if (!run || run.status!=='completed') throw new Error('The sync is taking longer than usual.');
+    if (run.conclusion!=='success') {
+      syncStatus(`The sync failed. <a href="${run.html_url}" target="_blank" rel="noopener">See what went wrong</a>`, true);
+      return;
+    }
+
+    // Did the run commit anything? (The workflow skips its commit step when Strava had nothing new.)
+    try {
+      const jobs = await gh(`/actions/runs/${run.id}/jobs`);
+      const step = (jobs.jobs||[]).flatMap(j => j.steps||[]).find(st => st.name==='Commit updated data');
+      if (step && step.conclusion==='skipped') { syncStatus('Already up to date: no new activities on Strava since the last sync.'); return; }
+    } catch (e) { if (e.message==='auth') throw e; }
+
+    // New data takes a minute to publish. Watch the data file until it changes.
+    syncStatus('New activities found. Publishing them to the site…', true);
+    for (let i = 0; i < 30; i++) {
+      await sleep(i ? 6000 : 3000);
+      const res = await fetch(`./strava-data.json?t=${Date.now()}`, { cache:'no-store' });
+      if (res.ok) {
+        const fresh = await res.json();
+        if ((fresh.synced_at || '') !== before) {
+          syncStatus('Updated with your latest activities. Reloading…', true);
+          await sleep(900); location.reload(); return;
+        }
+      }
+      if (i===4) syncStatus('Still publishing. This can take up to 3 minutes…', true);
+    }
+    syncStatus('Already up to date: no new activities on Strava since the last sync.');
+  } catch (err) {
+    if (err.message==='auth') {
+      syncStatus(`GitHub didn't accept the saved key. <a href="#sync-setup">Update the key</a>`, true);
+    } else {
+      syncStatus(`Sync couldn't finish: ${esc(err.message)} <a href="https://github.com/${GH.repo}/actions" target="_blank" rel="noopener">Open GitHub Actions</a>`, true);
+    }
+  } finally {
+    btn.disabled = false; btn.classList.remove('spin');
+  }
+}
+
+function openSyncSetup(){
+  const dlg = document.getElementById('sync-dialog');
+  document.getElementById('sync-token').value = '';
+  document.getElementById('sync-forget').hidden = !store.get();
+  if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open','');
+  document.getElementById('sync-token').focus();
+}
+
+function setupSync(){
+  const btn = document.getElementById('sync-btn'), dlg = document.getElementById('sync-dialog');
+  const refresh = () => { btn.hidden = !store.get(); };
+  refresh();
+  btn.onclick = runSync;
+  document.getElementById('sync-cancel').onclick = () => dlg.close();
+  document.getElementById('sync-forget').onclick = () => { store.clear(); refresh(); dlg.close(); syncStatus('Sync key removed from this browser.'); };
+  document.getElementById('sync-form').addEventListener('submit', e => {
+    const v = document.getElementById('sync-token').value.trim();
+    if (!v) { e.preventDefault(); return; }
+    if (!store.set(v)) { syncStatus("This browser won't save the key (private browsing?). Try a normal window."); return; }
+    refresh(); syncStatus('Sync button is on for this browser.');
+  });
+  const checkHash = () => { if (location.hash==='#sync-setup') { history.replaceState(null,'',location.pathname); openSyncSetup(); } };
+  window.addEventListener('hashchange', checkHash);
+  checkHash();
+}
+
+// ═══════════════════════════════════════════════════════════════
 // INIT
 // ═══════════════════════════════════════════════════════════════
 function init(data){
@@ -1184,6 +1374,7 @@ function init(data){
   setInterval(tickClocks, 1000);
 
   document.querySelectorAll('.toggle button').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+  setupSync();
   document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => setPeriod(b.dataset.p));
   document.getElementById('f-search').addEventListener('input', applyFilters);
   document.getElementById('f-year').addEventListener('change', applyFilters);
@@ -1192,7 +1383,7 @@ function init(data){
   const l = document.getElementById('loading'); l.classList.add('out'); setTimeout(()=>l.remove(), 450);
 }
 
-fetch('./strava-data.json')
+fetch('./strava-data.json', {cache:'no-cache'})
   .then(r => { if (!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
   .then(init)
   .catch(err => { console.error(err); document.getElementById('loading').textContent = "Couldn't load the Strava data. Refresh the page to try again."; });

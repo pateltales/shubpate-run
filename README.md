@@ -22,6 +22,16 @@ It needs three repository secrets (Settings → Secrets and variables → Action
 
 Safety checks: the script fails (and keeps the old data) on any Strava API error or rate limit, refuses to write if it fetched noticeably fewer activities than are already published (override with `FORCE_SYNC=1`), and leaves the file untouched when nothing changed. The site footer shows the real sync date from `synced_at`.
 
+### Sync button (owner only)
+
+The site has a **Sync** button in the top bar that runs the same workflow on demand, waits for it, and reloads the page with the new data. It is hidden from visitors and appears only in browsers where you've saved a GitHub key:
+
+1. Create a [fine-grained token](https://github.com/settings/personal-access-tokens/new) with access to **only** `pateltales/shubpate-run` and the permission **Actions → Read and write** (nothing else).
+2. Open `https://run.pateltales.com/#sync-setup` and paste it. It is stored in that browser's local storage only — never in the repo or the page.
+3. Repeat on each device you want the button on. To remove it, open `#sync-setup` again and click **Remove key**.
+
+The key can only start and read this repo's workflows. When it expires, the button says so; make a new one and save it the same way.
+
 ### One-time setup / manual sync
 
 Requires Node.js 18+.
