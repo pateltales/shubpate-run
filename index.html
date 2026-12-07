@@ -1587,8 +1587,10 @@ async function init(data){
   if(!app.ride_stats)app.ride_stats={total_rides:0,total_miles:0,years_active:0};
   if(!app.run_stats)app.run_stats={total_runs:app.stats?.total_runs||0,total_miles:app.stats?.total_miles||0,total_races:app.stats?.total_races||0,years_active:app.stats?.years_running||0};
 
-  document.getElementById('footer-date').textContent=
-    'Data updated '+new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+  // Show when the data was actually synced from Strava (not today's date).
+  document.getElementById('footer-date').textContent=app.synced_at
+    ?'Data updated '+new Date(app.synced_at).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})
+    :'';
 
   renderHero(app.athlete);
   updateHeroStats();

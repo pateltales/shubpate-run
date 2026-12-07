@@ -3,8 +3,15 @@ import { exec } from 'child_process';
 import https from 'https';
 import fs from 'fs';
 
-const CLIENT_ID = '215721';
-const CLIENT_SECRET = 'd47281e1f96758dc9591bae5542647a81aa1a1fe';
+// Credentials come from the environment so no secret lives in this public repo.
+//   STRAVA_CLIENT_ID      — defaults to this app's public client ID
+//   STRAVA_CLIENT_SECRET  — required (Strava → Settings → My API Application)
+//   STRAVA_REFRESH_TOKEN  — optional; when set the script runs non-interactively
+//                           (this is how the GitHub Action syncs every day)
+const CLIENT_ID = process.env.STRAVA_CLIENT_ID || '215721';
+const CLIENT_SECRET = process.env.STRAVA_CLIENT_SECRET;
+const REFRESH_TOKEN = process.env.STRAVA_REFRESH_TOKEN;
+const OUTPUT_FILE = 'strava-data.json';
 const REDIRECT_URI = 'http://localhost:8080/callback';
 const AUTH_URL = `https://www.strava.com/oauth/authorize?client_id=${CLIENT_ID}&response_type=code&redirect_uri=${REDIRECT_URI}&approval_prompt=force&scope=activity:read_all`;
 
@@ -31,7 +38,15 @@ function httpsGet(url, token) {
     https.get(url, { headers: { Authorization: `Bearer ${token}` } }, res => {
       let raw = '';
       res.on('data', d => raw += d);
-      res.on('end', () => resolve(JSON.parse(raw)));
+      res.on('end', () => {
+        // Fail loudly on rate limits / auth errors instead of silently
+        // treating an error body as "no more activities".
+        if (res.statusCode !== 200) {
+          reject(new Error(`GET ${url} → HTTP ${res.statusCode}: ${raw.slice(0, 300)}`));
+          return;
+        }
+        resolve(JSON.parse(raw));
+      });
     }).on('error', reject);
   });
 }
@@ -43,6 +58,7 @@ async function fetchAllActivities(token) {
       `https://www.strava.com/api/v3/athlete/activities?per_page=100&page=${page}`,
       token
     );
+    if (!Array.isArray(batch)) throw new Error(`Unexpected activities response: ${JSON.stringify(batch).slice(0, 300)}`);
     if (!batch.length) break;
     all = all.concat(batch);
     console.log(`  Fetched page ${page} (${batch.length} activities)...`);
@@ -159,21 +175,48 @@ function formatActivity(a, type) {
 }
 
 // ─── Main ──────────────────────────────────────────────────────────────────
-(async () => {
-  const code = await waitForCode();
-  console.log('\nExchanging code for token...');
+async function getAccessToken() {
+  if (!CLIENT_SECRET) {
+    console.error('Missing STRAVA_CLIENT_SECRET. Run as:\n  STRAVA_CLIENT_SECRET=xxx node fetch-strava.mjs');
+    process.exit(1);
+  }
 
-  const tokenRes = await httpsPost('https://www.strava.com/oauth/token', {
-    client_id: CLIENT_ID, client_secret: CLIENT_SECRET,
-    code, grant_type: 'authorization_code'
-  });
+  let tokenRes;
+  if (REFRESH_TOKEN) {
+    console.log('Refreshing Strava access token...');
+    tokenRes = await httpsPost('https://www.strava.com/oauth/token', {
+      client_id: CLIENT_ID, client_secret: CLIENT_SECRET,
+      refresh_token: REFRESH_TOKEN, grant_type: 'refresh_token'
+    });
+  } else {
+    const code = await waitForCode();
+    console.log('\nExchanging code for token...');
+    tokenRes = await httpsPost('https://www.strava.com/oauth/token', {
+      client_id: CLIENT_ID, client_secret: CLIENT_SECRET,
+      code, grant_type: 'authorization_code'
+    });
+  }
 
   if (!tokenRes.access_token) {
     console.error('Token error:', tokenRes);
     process.exit(1);
   }
 
-  const token = tokenRes.access_token;
+  if (!REFRESH_TOKEN) {
+    console.log('\nRefresh token (save this as the STRAVA_REFRESH_TOKEN GitHub secret):');
+    console.log(`  ${tokenRes.refresh_token}\n`);
+  } else if (tokenRes.refresh_token && tokenRes.refresh_token !== REFRESH_TOKEN) {
+    // Strava occasionally rotates refresh tokens; the old one stops working.
+    // Never print the token in CI: Action logs on a public repo are public.
+    console.log('::warning::Strava issued a new refresh token. If the next sync fails, run `node fetch-strava.mjs` locally and update the STRAVA_REFRESH_TOKEN secret.');
+    if (!process.env.CI) console.log(`New refresh token: ${tokenRes.refresh_token}`);
+  }
+
+  return tokenRes.access_token;
+}
+
+(async () => {
+  const token = await getAccessToken();
   console.log('Token obtained!\n');
 
   console.log('Fetching athlete profile...');
@@ -238,7 +281,27 @@ function formatActivity(a, type) {
     rides: rawRides.map(a => formatActivity(a, 'ride')),
   };
 
-  fs.writeFileSync('strava-data.json', JSON.stringify(output, null, 2));
+  // Compare with what's already published.
+  let previous = null;
+  try { previous = JSON.parse(fs.readFileSync(OUTPUT_FILE, 'utf8')); } catch { /* first run */ }
+
+  // Safety net: a partial fetch must never wipe out the site's history.
+  const prevCount = (previous?.runs?.length || 0) + (previous?.rides?.length || 0);
+  const newCount = output.runs.length + output.rides.length;
+  if (prevCount && newCount < prevCount * 0.9 && !process.env.FORCE_SYNC) {
+    console.error(`Refusing to write: fetched ${newCount} activities but ${OUTPUT_FILE} has ${prevCount}. Set FORCE_SYNC=1 to override.`);
+    process.exit(1);
+  }
+
+  if (previous) {
+    const { synced_at: _ignored, ...prevData } = previous;
+    if (JSON.stringify(prevData) === JSON.stringify(output)) {
+      console.log('\nNo changes since last sync — leaving strava-data.json untouched.');
+      return;
+    }
+  }
+
+  fs.writeFileSync(OUTPUT_FILE, JSON.stringify({ synced_at: new Date().toISOString(), ...output }, null, 2));
   console.log('\nDone! Data saved to strava-data.json');
   console.log(`  Athlete:     ${output.athlete.name}`);
   console.log(`  Run miles:   ${output.run_stats.total_miles}`);
