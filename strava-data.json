@@ -21,24 +21,28 @@
   },
   "prs": {
     "5k": {
-      "time": "19:11",
-      "date": "2020-10-01",
-      "name": "Evening Run"
+      "time": "24:18",
+      "date": "2026-03-06",
+      "name": "Day 65 Run 46: Accidental 5k PR",
+      "strava_url": "https://www.strava.com/activities/17630753762"
     },
     "10k": {
-      "time": "50:42",
+      "time": "50:45",
       "date": "2016-11-27",
-      "name": "Morning Run"
+      "name": "Morning Run",
+      "strava_url": "https://www.strava.com/activities/913402222"
     },
     "half_marathon": {
-      "time": "1:43:36",
-      "date": "2017-02-19",
-      "name": "Morning Ride"
+      "time": "1:50:58",
+      "date": "2026-04-26",
+      "name": "Day 117 Run 77: Eugene Full Marathon",
+      "strava_url": "https://www.strava.com/activities/18270213598"
     },
     "marathon": {
-      "time": "3:49:42",
+      "time": "3:50:39",
       "date": "2026-04-26",
-      "name": "Day 117 Run 77: Eugene Full Marathon"
+      "name": "Day 117 Run 77: Eugene Full Marathon",
+      "strava_url": "https://www.strava.com/activities/18270213598"
     }
   },
   "runs": [
