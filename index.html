@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0E1814">
+  <meta name="color-scheme" content="dark">
   <title>Shubham Patel · Running</title>
   <meta name="description" content="Eleven years of running in Seattle, logged on Strava, and the races coming up next.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,19 +16,22 @@
        Fog paper, fir ink, moss for runs, lake for rides,
        bib red reserved for races. */
     :root {
-      --paper:   #EEF1EC;
-      --paper-2: #E2E7E1;
-      --tyvek:   #FBFCFA;
-      --ink:     #17241F;
-      --ink-2:   #46554F;
-      --ink-3:   #7A8882;
-      --rule:    #C9D2CB;
-      --moss:    #3F6B45;
-      --moss-2:  #A9C4A6;
-      --lake:    #2C5F8A;
-      --lake-2:  #A7C0D6;
-      --ochre:   #B07D24;
-      --bib:     #C62F2B;
+      --paper:   #0E1814;
+      --paper-2: #1B2924;
+      --surface: #15221D;
+      --tyvek:   #F3F5F1;
+      --ink:     #E7ECE8;
+      --ink-2:   #A4B3AC;
+      --ink-3:   #74857E;
+      --rule:    #283832;
+      --bib-ink: #17241F;
+      --bib-ink-2:#4A5953;
+      --moss:    #72B572;
+      --moss-2:  #2F5A37;
+      --lake:    #64A3DA;
+      --lake-2:  #24507A;
+      --ochre:   #D9A441;
+      --bib:     #E0443E;
       --accent:   var(--moss);
       --accent-2: var(--moss-2);
       --display: 'Big Shoulders Display', 'Arial Narrow', 'Roboto Condensed', 'Liberation Sans Narrow', sans-serif;
@@ -62,7 +67,7 @@
     /* ═══ NAV ═══ */
     .nav {
       position:sticky; top:0; z-index:100;
-      background:rgba(238,241,236,.88); backdrop-filter:blur(12px);
+      background:rgba(14,24,20,.86); backdrop-filter:blur(12px);
       border-bottom:1px solid var(--rule);
     }
     .nav .wrap { height:60px; display:flex; align-items:center; gap:2rem; }
@@ -111,7 +116,7 @@
     }
     .hero-figure .bib {
       position:absolute; left:-2.2rem; bottom:-2.2rem; width:min(250px,62%);
-      transform:rotate(-4deg); box-shadow:0 14px 30px -12px rgba(23,36,31,.45);
+      transform:rotate(-4deg); box-shadow:0 18px 40px -10px rgba(0,0,0,.7);
       animation:pin .7s cubic-bezier(.2,1.3,.4,1) .25s both;
     }
     @keyframes pin {
@@ -133,9 +138,9 @@
     /* ═══ RACE BIB ═══ */
     .bib {
       --band: var(--bib);
-      position:relative; background:var(--tyvek); color:var(--ink);
+      position:relative; background:var(--tyvek); color:var(--bib-ink);
       border-radius:5px; overflow:hidden;
-      border:1px solid rgba(23,36,31,.12);
+      border:0;
       /* four safety-pin holes */
       background-image:
         radial-gradient(circle at 12px 12px, var(--paper) 4px, rgba(23,36,31,.25) 4.5px, transparent 5.5px),
@@ -154,11 +159,11 @@
       font-size:clamp(5rem,9vw,6.6rem); padding:.9rem .5rem .1rem; letter-spacing:-.01em;
     }
     .bib-unit { font-weight:600; font-size:.9rem; }
-    .bib-clock { font-size:.85rem; color:var(--ink-2); margin-top:.15rem; min-height:1.3em; }
+    .bib-clock { font-size:.85rem; color:var(--bib-ink-2); margin-top:.15rem; min-height:1.3em; }
     .bib-meta {
-      margin-top:auto; padding:.9rem 1rem 1.9rem; font-size:.82rem; color:var(--ink-2); line-height:1.4;
+      margin-top:auto; padding:.9rem 1rem 1.9rem; font-size:.82rem; color:var(--bib-ink-2); line-height:1.4;
     }
-    .bib-meta b { display:block; color:var(--ink); font-weight:600; font-size:.88rem; }
+    .bib-meta b { display:block; color:var(--bib-ink); font-weight:600; font-size:.88rem; }
     .bib a { color:var(--band); font-weight:600; }
 
     /* season timeline */
@@ -246,7 +251,7 @@
     }
     .tabs button[aria-pressed="true"] { background:var(--ink); color:var(--paper); }
     .panels { display:grid; grid-template-columns:repeat(12,1fr); gap:1.25rem; }
-    .panel { background:var(--tyvek); border:1px solid var(--rule); border-radius:6px; padding:1.3rem 1.4rem 1.2rem; grid-column:span 12; }
+    .panel { background:var(--surface); border:1px solid var(--rule); border-radius:6px; padding:1.3rem 1.4rem 1.2rem; grid-column:span 12; }
     .panel.w7 { grid-column:span 7; }
     .panel.w5 { grid-column:span 5; }
     .panel h3 { font-size:1rem; font-weight:600; }
@@ -269,17 +274,17 @@
     .cal-week { display:flex; flex-direction:column; gap:3px; }
     .cell { width:12px; height:12px; border-radius:2px; background:var(--paper-2); }
     .cell.on { cursor:pointer; }
-    .cell[data-t="run"][data-l="1"] { background:#CFDDCD; }
-    .cell[data-t="run"][data-l="2"] { background:#A9C4A6; }
-    .cell[data-t="run"][data-l="3"] { background:#7DA27D; }
-    .cell[data-t="run"][data-l="4"] { background:#5A865D; }
-    .cell[data-t="run"][data-l="5"] { background:#3F6B45; }
-    .cell[data-t="ride"][data-l="1"] { background:#CEDBE7; }
-    .cell[data-t="ride"][data-l="2"] { background:#A7C0D6; }
-    .cell[data-t="ride"][data-l="3"] { background:#7499BA; }
-    .cell[data-t="ride"][data-l="4"] { background:#4C7BA3; }
-    .cell[data-t="ride"][data-l="5"] { background:#2C5F8A; }
-    .cell[data-t="both"] { background:linear-gradient(135deg,#3F6B45 50%,#2C5F8A 50%); }
+    .cell[data-t="run"][data-l="1"] { background:#22402A; }
+    .cell[data-t="run"][data-l="2"] { background:#2F5A37; }
+    .cell[data-t="run"][data-l="3"] { background:#437E4B; }
+    .cell[data-t="run"][data-l="4"] { background:#5A9C5C; }
+    .cell[data-t="run"][data-l="5"] { background:#82C981; }
+    .cell[data-t="ride"][data-l="1"] { background:#1B3550; }
+    .cell[data-t="ride"][data-l="2"] { background:#24507A; }
+    .cell[data-t="ride"][data-l="3"] { background:#336FA4; }
+    .cell[data-t="ride"][data-l="4"] { background:#4C8CC6; }
+    .cell[data-t="ride"][data-l="5"] { background:#7FB6E8; }
+    .cell[data-t="both"] { background:linear-gradient(135deg,#5A9C5C 50%,#4C8CC6 50%); }
     .cell.race { box-shadow:inset 0 0 0 2px var(--bib); }
     .cal-key { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem 1.1rem; margin-top:1rem; font-size:.8rem; color:var(--ink-2); }
     .cal-key span { display:inline-flex; align-items:center; gap:3px; }
@@ -288,16 +293,16 @@
 
     #tip {
       position:fixed; z-index:300; pointer-events:none; opacity:0; transition:opacity .1s;
-      background:var(--ink); color:var(--paper); border-radius:4px; padding:.5rem .7rem;
+      background:#22332C; color:var(--ink); border:1px solid #34463F; border-radius:4px; padding:.5rem .7rem;
       font-size:.8rem; line-height:1.4; max-width:280px;
     }
     #tip.show { opacity:1; }
-    #tip .t-date { color:#AEBBB4; }
+    #tip .t-date { color:var(--ink-2); }
 
     /* ═══ LOG ═══ */
     .filters { display:flex; gap:.75rem; flex-wrap:wrap; margin-bottom:1rem; }
     .filters input, .filters select {
-      font:inherit; font-size:.92rem; color:var(--ink); background:var(--tyvek);
+      font:inherit; font-size:.92rem; color:var(--ink); background:var(--surface);
       border:1.5px solid var(--rule); border-radius:4px; padding:.5rem .75rem;
     }
     .filters input { flex:1; min-width:220px; }
@@ -328,7 +333,7 @@
     .pager-btns { display:flex; gap:.4rem; flex-wrap:wrap; }
     .pager button {
       font:600 .85rem var(--text); min-width:36px; height:36px; padding:0 .6rem;
-      border:1.5px solid var(--rule); background:var(--tyvek); color:var(--ink); border-radius:4px; cursor:pointer;
+      border:1.5px solid var(--rule); background:var(--surface); color:var(--ink); border-radius:4px; cursor:pointer;
     }
     .pager button:hover:not(:disabled) { border-color:var(--ink); }
     .pager button[aria-current="page"] { background:var(--ink); color:var(--paper); border-color:var(--ink); }
@@ -510,7 +515,7 @@
   <div class="wrap">
     <div class="sec-head">
       <h2>The last 52 weeks</h2>
-      <p class="sec-note">Each square is a day. Darker means farther. Hover a day to see what happened.</p>
+      <p class="sec-note">Each square is a day. Brighter means farther. Hover a day to see what happened.</p>
     </div>
     <div class="cal">
       <div class="cal-inner">
@@ -623,9 +628,9 @@ const PAGE = 25;
 let app = null, mode = 'run', period = 'monthly';
 let allItems = [], filtered = [], curPage = 1, sortKey = 'date', sortDir = -1;
 let charts = {};
-const C = { ink:'#17241F', ink2:'#46554F', rule:'rgba(23,36,31,.09)', moss:'#3F6B45', lake:'#2C5F8A', ochre:'#B07D24', bib:'#C62F2B' };
+const C = { ink:'#E7ECE8', ink2:'#A4B3AC', rule:'rgba(231,236,232,.08)', moss:'#72B572', lake:'#64A3DA', ochre:'#D9A441', bib:'#E0443E' };
 const accent = () => mode==='run' ? C.moss : C.lake;
-const accentA = a => mode==='run' ? `rgba(63,107,69,${a})` : `rgba(44,95,138,${a})`;
+const accentA = a => mode==='run' ? `rgba(114,181,114,${a})` : `rgba(100,163,218,${a})`;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -858,7 +863,7 @@ function chartDefaults(){
   Chart.defaults.color = C.ink2;
   Chart.defaults.animation = reduceMotion ? false : Chart.defaults.animation;
   Object.assign(Chart.defaults.plugins.tooltip, {
-    backgroundColor:C.ink, titleColor:'#AEBBB4', bodyColor:'#EEF1EC', padding:10, cornerRadius:4, displayColors:false,
+    backgroundColor:'#22332C', borderColor:'#34463F', borderWidth:1, titleColor:C.ink2, bodyColor:C.ink, padding:10, cornerRadius:4, displayColors:false,
   });
   return true;
 }
@@ -919,7 +924,7 @@ function updateCumulativeChart(){
     for (let d=1; d<=max; d++){ sum += byYear[y][d]||0; data.push({x:d, y:+sum.toFixed(1)}); }
     return { label:y, data, pointRadius:0, tension:.15,
       borderWidth: cur ? 3 : age===1 ? 1.75 : 1,
-      borderColor: cur ? accent() : age===1 ? accentA(.45) : 'rgba(23,36,31,.16)' };
+      borderColor: cur ? accent() : age===1 ? accentA(.45) : 'rgba(231,236,232,.13)' };
   });
   // Label each line at its end instead of a legend.
   const endLabels = { id:'endLabels', afterDatasetsDraw(ch){
@@ -971,7 +976,7 @@ function updateHRChart(){
   const labels = ['Recovery, under 130','Aerobic, 130–145','Tempo, 145–160','Threshold, 160–175','Max, 175+'];
   charts.hr = new Chart(document.getElementById('chart-hr'), {
     type:'bar',
-    data:{ labels, datasets:[{ data:z, backgroundColor:['#A7C0D6','#5E8CB3','#3F6B45','#B07D24','#C62F2B'], borderRadius:2 }] },
+    data:{ labels, datasets:[{ data:z, backgroundColor:['#A7C6E3','#64A3DA','#72B572','#D9A441','#E0443E'], borderRadius:2 }] },
     options:{ indexAxis:'y', maintainAspectRatio:false,
       plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:c=>`${num(c.parsed.x)} runs, ${Math.round(c.parsed.x/runs.length*100)}%` } } },
       scales:{ x:axisY({ticks:{precision:0}}), y:{grid:{display:false}, border:{color:C.ink}, ticks:{color:C.ink}} } }

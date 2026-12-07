@@ -75,7 +75,7 @@ shubpate-run/
 
 The site is a **single static HTML file** — no framework, no build tooling. It loads `strava-data.json` at runtime via `fetch()` and renders everything in the browser.
 
-**Design:** fog-paper background, fir-green ink, moss green for runs, lake blue for rides, bib red reserved for races. Display type is *Big Shoulders Display*; text is *Libre Franklin*. Upcoming races are drawn as race bibs whose number is the day count.
+**Design:** dark fir background (`#0E1814`), light ink, moss green for runs, lake blue for rides, bib red reserved for races. Display type is *Big Shoulders Display*; text is *Libre Franklin*. Upcoming races are drawn as race bibs whose number is the day count.
 
 ### Dependencies (CDN only)
 
