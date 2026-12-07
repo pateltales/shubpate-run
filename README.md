@@ -6,35 +6,36 @@ Personal running & riding portfolio built on Strava data. Static site hosted on 
 
 ## Syncing Data from Strava
 
-Data is fetched via the Strava API using `fetch-strava.mjs`. This script handles the full OAuth flow locally — you run it once, authorize in your browser, and it writes everything to `strava-data.json`.
+Data is fetched via the Strava API using `fetch-strava.mjs`, which writes everything to `strava-data.json`.
 
-### Prerequisites
+### Automatic sync (GitHub Actions)
 
-- Node.js 18+
-- A Strava API app (already configured — client ID `215721` is in the script)
+`.github/workflows/sync-strava.yml` runs the script **every 6 hours** (and on demand from the Actions tab → *Sync Strava data* → *Run workflow*). If anything changed, it commits `strava-data.json` and GitHub Pages redeploys.
 
-### Steps
+It needs three repository secrets (Settings → Secrets and variables → Actions):
+
+| Secret | Where to get it |
+|---|---|
+| `STRAVA_CLIENT_ID` | strava.com/settings/api (optional — defaults to `215721`) |
+| `STRAVA_CLIENT_SECRET` | strava.com/settings/api |
+| `STRAVA_REFRESH_TOKEN` | Printed by the one-time local run below |
+
+Safety checks: the script fails (and keeps the old data) on any Strava API error or rate limit, refuses to write if it fetched noticeably fewer activities than are already published (override with `FORCE_SYNC=1`), and leaves the file untouched when nothing changed. The site footer shows the real sync date from `synced_at`.
+
+### One-time setup / manual sync
+
+Requires Node.js 18+.
 
 ```bash
-node fetch-strava.mjs
+STRAVA_CLIENT_SECRET=your_secret node fetch-strava.mjs
 ```
 
 1. A local server starts on port 8080 and your browser opens the Strava authorization page automatically.
 2. Click **Authorize** in Strava.
-3. The script exchanges the auth code for a token, then fetches:
-   - Your athlete profile (name, photo, city)
-   - Every activity you've ever recorded (paginated, 100 per request)
-4. Output is written to `strava-data.json`.
+3. The script prints a **refresh token** — save it as the `STRAVA_REFRESH_TOKEN` secret.
+4. It then fetches your athlete profile and every activity (100 per request) into `strava-data.json`.
 
-### Then commit and push
-
-```bash
-git add strava-data.json
-git commit -m "Sync Strava data $(date +%Y-%m-%d)"
-git push
-```
-
-GitHub Pages picks up the new JSON and the site updates automatically. No build step needed.
+To sync locally without the browser step, also set `STRAVA_REFRESH_TOKEN=...`. If a run warns that Strava issued a new refresh token, repeat the one-time setup to get a fresh one.
 
 ### What gets fetched
 
@@ -62,6 +63,7 @@ shubpate-run/
 ├── index.html          # Entire website (HTML + CSS + JS, single file)
 ├── strava-data.json    # Fetched Strava data — source of truth for the site
 ├── fetch-strava.mjs    # Node.js script to pull fresh data from Strava API
+├── .github/workflows/  # sync-strava.yml — scheduled Strava sync
 ├── CNAME               # run.pateltales.com — GitHub Pages custom domain
 └── README.md           # This file
 ```
@@ -139,4 +141,4 @@ The gallery grid layout adjusts automatically — the first photo spans the full
 - **Platform:** GitHub Pages (`pateltales/shubpate-run` repo, `main` branch)
 - **Domain:** `run.pateltales.com` (CNAME → `pateltales.github.io`)
 - **DNS:** Managed at Namecheap
-- **No CI/CD needed** — push to `main` and GitHub Pages deploys in ~30 seconds
+- **Deploys** on every push to `main` (~30 seconds), including the automatic Strava sync commits

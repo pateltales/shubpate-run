@@ -1,0 +1,44 @@
+name: Sync Strava data
+
+on:
+  schedule:
+    # Every 6 hours (UTC). Each sync uses ~15 Strava API calls,
+    # well under Strava's 1,000/day limit.
+    - cron: '23 */6 * * *'
+  workflow_dispatch: # "Run workflow" button on the Actions tab
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-strava
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Fetch latest activities from Strava
+        env:
+          STRAVA_CLIENT_ID: ${{ secrets.STRAVA_CLIENT_ID }}
+          STRAVA_CLIENT_SECRET: ${{ secrets.STRAVA_CLIENT_SECRET }}
+          STRAVA_REFRESH_TOKEN: ${{ secrets.STRAVA_REFRESH_TOKEN }}
+        run: node fetch-strava.mjs
+
+      - name: Commit updated data
+        run: |
+          if git diff --quiet -- strava-data.json; then
+            echo "No new Strava data."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add strava-data.json
+          git commit -m "Sync Strava data $(date -u +%Y-%m-%d)"
+          git push
