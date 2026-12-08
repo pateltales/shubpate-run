@@ -1,5 +1,5 @@
 {
-  "synced_at": "2026-12-08T02:13:34.082Z",
+  "synced_at": "2026-12-08T18:41:19.570Z",
   "athlete": {
     "name": "Shubham Patel",
     "username": null,
@@ -11,7 +11,7 @@
   "run_stats": {
     "total_runs": 1254,
     "total_miles": 5777,
-    "total_races": 10,
+    "total_races": 12,
     "years_active": 11
   },
   "ride_stats": {
@@ -63,7 +63,7 @@
       "location": null,
       "start_lat": null,
       "start_lng": null,
-      "kudos": 8,
+      "kudos": 20,
       "photos": 1,
       "strava_url": "https://www.strava.com/activities/21266776579",
       "pace": "9:02",
@@ -86,7 +86,7 @@
       "location": null,
       "start_lat": 47.681554,
       "start_lng": -122.328983,
-      "kudos": 34,
+      "kudos": 35,
       "photos": 1,
       "strava_url": "https://www.strava.com/activities/21253167573",
       "pace": "9:25",
@@ -109,7 +109,7 @@
       "location": null,
       "start_lat": 47.626201,
       "start_lng": -122.336469,
-      "kudos": 33,
+      "kudos": 34,
       "photos": 2,
       "strava_url": "https://www.strava.com/activities/21232084415",
       "pace": "9:55",
@@ -128,7 +128,7 @@
       "elevation_gain_ft": 374,
       "average_heartrate": 177.1,
       "max_heartrate": 192,
-      "is_race": false,
+      "is_race": true,
       "location": null,
       "start_lat": 47.622086,
       "start_lng": -122.346829,
@@ -1462,7 +1462,7 @@
       "elevation_gain_ft": 604,
       "average_heartrate": 173.3,
       "max_heartrate": 192,
-      "is_race": false,
+      "is_race": true,
       "location": null,
       "start_lat": 44.041683,
       "start_lng": -123.069681,
