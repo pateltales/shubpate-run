@@ -269,6 +269,40 @@
     }
     .bibs { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:1.1rem; }
 
+    /* ═══ YEAR IN REVIEW ═══ */
+    .yr-select {
+      font:600 .9rem var(--text); color:var(--ink); background:var(--surface);
+      border:1.5px solid var(--rule); border-radius:999px; padding:.4rem 2rem .4rem .9rem; cursor:pointer;
+    }
+    .yr-select:focus { border-color:var(--ink); outline:none; }
+    .yr-lead { font-size:clamp(1.05rem,1.6vw,1.25rem); color:var(--ink-2); max-width:52ch; margin:-.8rem 0 2rem; }
+    .yr-lead strong { color:var(--ink); font-weight:600; }
+    .yr-lead .up { color:var(--accent); font-weight:600; }
+    .yr-stats { display:grid; grid-template-columns:repeat(5,1fr); border-top:2px solid var(--ink); margin-bottom:2.5rem; }
+    .yr-stats div { padding:.9rem 1rem 0 0; display:flex; flex-direction:column-reverse; }
+    .yr-stats dt { font-size:.85rem; color:var(--ink-2); }
+    .yr-stats dd { font-family:var(--display); font-weight:800; font-size:clamp(2.2rem,4vw,3rem); line-height:1; color:var(--accent); }
+    .yr-body { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:clamp(1.5rem,4vw,3rem); }
+    .yr-body h3 { font-size:1rem; font-weight:600; margin-bottom:1rem; }
+    .yr-months { display:grid; grid-template-columns:repeat(12,1fr); gap:6px; height:230px; align-items:end; list-style:none; }
+    .yr-month { display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; min-width:0; }
+    .yr-month .v { font-size:.72rem; color:var(--ink-2); margin-bottom:.3rem; white-space:nowrap; }
+    .yr-month .bar { width:100%; max-width:38px; background:var(--accent-2); border-radius:3px 3px 0 0; min-height:2px; }
+    .yr-month.best .bar { background:var(--accent); }
+    .yr-month.best .v { color:var(--ink); font-weight:700; }
+    .yr-month.future .bar { background:transparent; border:1px dashed var(--rule); border-bottom:0; height:10px !important; }
+    .yr-month .m { font-size:.75rem; color:var(--ink-3); margin-top:.4rem; border-top:1px solid var(--rule); width:100%; text-align:center; padding-top:.3rem; }
+    .yr-high { list-style:none; }
+    .yr-high li { padding:.75rem 0; border-bottom:1px solid var(--rule); display:grid; grid-template-columns:8.5rem 1fr; gap:1rem; align-items:baseline; }
+    .yr-high li:first-child { border-top:1px solid var(--rule); }
+    .yr-high .k { font-size:.85rem; color:var(--ink-2); }
+    .yr-high .val { font-weight:600; }
+    .yr-high .val a { text-underline-offset:3px; }
+    .yr-high .sub { display:block; font-weight:400; font-size:.85rem; color:var(--ink-2); }
+    .yr-prs { display:flex; flex-wrap:wrap; gap:.4rem .9rem; }
+    .yr-prs a { text-decoration:none; }
+    .yr-prs b { font-family:var(--display); font-weight:800; font-size:1.35rem; color:var(--accent); margin-left:.25rem; }
+
     /* ═══ NUMBERS ═══ */
     .facts { display:grid; grid-template-columns:repeat(4,1fr); }
     .fact { padding:0 1.5rem 0 0; }
@@ -419,6 +453,8 @@
     /* ═══ RESPONSIVE ═══ */
     @media (max-width:1000px) {
       .facts { grid-template-columns:repeat(2,1fr); row-gap:2rem; }
+      .yr-stats { grid-template-columns:repeat(3,1fr); row-gap:1rem; }
+      .yr-body { grid-template-columns:1fr; }
       .fact:nth-child(3) { border-left:0; padding-left:0; }
       .panel.w7, .panel.w5 { grid-column:span 12; }
     }
@@ -432,6 +468,11 @@
     }
     @media (max-width:560px) {
       .nav .wrap { gap:.6rem; }
+      .yr-stats { grid-template-columns:repeat(2,1fr); }
+      .yr-months { gap:3px; height:200px; }
+      .yr-month:not(.best) .v { visibility:hidden; }
+      .yr-high li { grid-template-columns:1fr; gap:.2rem; }
+      .yr-body { row-gap:2.5rem; }
       .wordmark { margin-right:auto; font-size:1.3rem; }
       .sync-btn { padding:.4rem; }
       .sync-btn span { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
@@ -479,6 +520,7 @@
     <a href="#top" class="wordmark">Shubham Patel</a>
     <nav class="nav-links" aria-label="Sections">
       <a href="#season">2027 races</a>
+      <a href="#year" id="nav-year">Year</a>
       <a href="#records">Records</a>
       <a href="#photos">Photos</a>
       <a href="#training">Training</a>
@@ -527,6 +569,34 @@
     </div>
     <div class="season-line" id="season-line" aria-hidden="true"></div>
     <div class="bibs" id="bibs"></div>
+  </div>
+</section>
+
+<!-- YEAR IN REVIEW -->
+<section id="year">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 id="yr-title">2026 in review</h2>
+      <select class="yr-select" id="yr-select" aria-label="Choose a year"></select>
+    </div>
+    <p class="yr-lead" id="yr-lead">&nbsp;</p>
+    <dl class="yr-stats">
+      <div><dt>miles</dt><dd id="yr-miles">—</dd></div>
+      <div><dt id="yr-count-lbl">runs</dt><dd id="yr-count">—</dd></div>
+      <div><dt>hours moving</dt><dd id="yr-hours">—</dd></div>
+      <div><dt>feet climbed</dt><dd id="yr-elev">—</dd></div>
+      <div><dt id="yr-days-lbl">days out running</dt><dd id="yr-days">—</dd></div>
+    </dl>
+    <div class="yr-body">
+      <div>
+        <h3 id="yr-month-title">Miles by month</h3>
+        <ol class="yr-months" id="yr-months"></ol>
+      </div>
+      <div>
+        <h3>Highlights</h3>
+        <ul class="yr-high" id="yr-high"></ul>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -774,7 +844,7 @@ function setMode(m){
   mode = m;
   document.body.classList.toggle('ride-mode', m==='ride');
   document.querySelectorAll('.toggle button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode===m));
-  renderHero(); renderRecords(); renderPhotos();
+  renderHero(); renderRecords(); renderPhotos(); renderYear();
   updateProgressChart(); updateCumulativeChart(); updatePaceChart(); updateDistChart();
   setupLog();
 }
@@ -899,6 +969,118 @@ function tickClocks(){
 // ═══════════════════════════════════════════════════════════════
 // NUMBERS (always runs)
 // ═══════════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════════
+// YEAR IN REVIEW (follows the Runs/Rides toggle)
+// ═══════════════════════════════════════════════════════════════
+let reviewYear = null;
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+function longestStreak(dates){
+  const days = [...new Set(dates)].sort().map(d => Date.parse(d+'T12:00:00Z')/864e5);
+  let best = days.length ? 1 : 0, cur = 1, end = days[0];
+  let bestEnd = days[0];
+  for (let i = 1; i < days.length; i++){
+    cur = Math.round(days[i]-days[i-1])===1 ? cur+1 : 1;
+    if (cur > best){ best = cur; bestEnd = days[i]; }
+  }
+  return { days:best, end: bestEnd!=null ? new Date(bestEnd*864e5).toISOString().slice(0,10) : null };
+}
+
+function setupYear(){
+  const sel = document.getElementById('yr-select');
+  const years = [...new Set([...app.runs, ...app.rides].map(r => yr(r.date)))].sort().reverse();
+  const thisYear = String(new Date().getFullYear());
+  reviewYear = years.includes(thisYear) ? thisYear : years[0];
+  sel.innerHTML = years.map(y => `<option${y===reviewYear?' selected':''}>${y}</option>`).join('');
+  sel.onchange = () => { reviewYear = sel.value; renderYear(); };
+  renderYear();
+}
+
+function renderYear(){
+  if (!reviewYear) return;
+  const isRun = mode==='run', Y = reviewYear;
+  const now = new Date(), thisYear = String(now.getFullYear()), current = Y===thisYear;
+  const list = items().filter(r => r.date.startsWith(Y));
+  const sum = (arr, f) => arr.reduce((t,r) => t + (f(r)||0), 0);
+  const miles = sum(list, r => r.distance_miles);
+  const noun = isRun ? 'run' : 'ride', nouns = isRun ? 'runs' : 'rides';
+
+  document.getElementById('yr-title').textContent = current ? `${Y} so far` : `${Y} in review`;
+  document.getElementById('nav-year').textContent = Y;
+  document.getElementById('yr-count-lbl').textContent = nouns;
+  document.getElementById('yr-days-lbl').textContent = isRun ? 'days out running' : 'days out riding';
+  document.getElementById('yr-month-title').textContent = 'Miles by month';
+
+  // Compare with last year: same point in the year for the current year, the full year otherwise.
+  const prevY = String(+Y - 1), cut = isoLocal(now).slice(4);
+  const prev = items().filter(r => r.date.startsWith(prevY) && (!current || r.date.slice(4) <= cut));
+  const prevMiles = sum(prev, r => r.distance_miles);
+  let cmp = '';
+  if (prevMiles > 0 && list.length){
+    const pct = Math.round((miles/prevMiles - 1) * 100);
+    const when = current ? `at this point in ${prevY}` : `in ${prevY}`;
+    cmp = pct===0 ? ` About the same as ${when}.` : pct > 0
+      ? ` That's <span class="up">${pct}% more</span> than ${when}.`
+      : ` That's ${-pct}% less than ${when}.`;
+  }
+  document.getElementById('yr-lead').innerHTML = list.length
+    ? `<strong>${num(Math.round(miles))} miles in ${num(list.length)} ${nouns}</strong>${current ? ' so far this year' : ''}.${cmp}`
+    : `No ${nouns} logged in ${Y}.`;
+
+  countUp(document.getElementById('yr-miles'), Math.round(miles));
+  countUp(document.getElementById('yr-count'), list.length);
+  countUp(document.getElementById('yr-hours'), Math.round(sum(list, r => r.moving_time)/3600));
+  countUp(document.getElementById('yr-elev'), Math.round(sum(list, r => r.elevation_gain_ft)));
+  countUp(document.getElementById('yr-days'), new Set(list.map(r => r.date)).size);
+
+  // Miles by month
+  const byMonth = MONTHS.map((_, i) => sum(list.filter(r => +r.date.slice(5,7)===i+1), r => r.distance_miles));
+  const max = Math.max(...byMonth, 1), bestI = byMonth.indexOf(Math.max(...byMonth));
+  const lastMonth = current ? now.getMonth() : 11;
+  document.getElementById('yr-months').innerHTML = byMonth.map((m, i) => {
+    const future = i > lastMonth, best = !future && i===bestI && m > 0;
+    const label = future ? '' : m >= 100 ? Math.round(m) : m.toFixed(m ? 0 : 0);
+    return `<li class="yr-month${best?' best':''}${future?' future':''}" aria-label="${MONTHS[i]}: ${future ? 'still to come' : m.toFixed(1)+' miles'}">
+      <span class="v" aria-hidden="true">${label}</span>
+      <span class="bar" style="height:${future ? 0 : Math.max(1, m/max*170)}px" aria-hidden="true"></span>
+      <span class="m" aria-hidden="true">${MONTHS[i]}</span></li>`;
+  }).join('');
+
+  // Highlights
+  const li = (k, v) => `<li><span class="k">${k}</span><span class="val">${v}</span></li>`;
+  const link = r => `<a href="${esc(r.strava_url)}" target="_blank" rel="noopener">${esc(r.name)}</a>`;
+  const rows = [];
+  if (list.length){
+    if (byMonth[bestI] > 0) rows.push(li('Biggest month', `${new Date(+Y, bestI, 1).toLocaleDateString('en-US',{month:'long'})}<span class="sub">${byMonth[bestI].toFixed(1)} miles</span>`));
+    const longest = list.reduce((a,b) => b.distance_miles > a.distance_miles ? b : a);
+    rows.push(li(`Longest ${noun}`, `${link(longest)}<span class="sub">${longest.distance_miles.toFixed(1)} mi on ${fmtDate(longest.date,{month:'short',day:'numeric'})}</span>`));
+    if (isRun){
+      const paced = list.filter(r => r.pace && r.distance_miles >= 3);
+      if (paced.length){
+        const f = paced.reduce((a,b) => paceS(b.pace) < paceS(a.pace) ? b : a);
+        rows.push(li('Fastest run, 3 mi+', `${link(f)}<span class="sub">${f.pace} per mile over ${f.distance_miles.toFixed(1)} mi</span>`));
+      }
+    } else {
+      const sped = list.filter(r => r.speed_mph && r.distance_miles >= 10);
+      if (sped.length){
+        const f = sped.reduce((a,b) => b.speed_mph > a.speed_mph ? b : a);
+        rows.push(li('Fastest ride, 10 mi+', `${link(f)}<span class="sub">${f.speed_mph} mph over ${f.distance_miles.toFixed(1)} mi</span>`));
+      }
+    }
+    const st = longestStreak(list.map(r => r.date));
+    if (st.days > 1) rows.push(li('Longest streak', `${st.days} days in a row<span class="sub">ending ${fmtDate(st.end,{month:'short',day:'numeric'})}</span>`));
+    if (isRun){
+      const labels = {'5k':'5K','10k':'10K','half_marathon':'Half','marathon':'Marathon'};
+      const prs = Object.entries(app.prs||{}).filter(([,p]) => p.date && p.date.startsWith(Y));
+      if (prs.length) rows.push(li(`Personal bests set`, `<span class="yr-prs">${prs.map(([k,p]) =>
+        `<a href="${esc(p.strava_url||'#')}" target="_blank" rel="noopener">${labels[k]||esc(k)}<b>${esc(p.time)}</b></a>`).join('')}</span>`));
+      const races = list.filter(r => r.is_race);
+      if (races.length) rows.push(li(races.length===1 ? 'Race' : `${races.length} races`, races.map(r => `${link(r)}<span class="sub">${r.distance_miles.toFixed(1)} mi, ${fmtDate(r.date,{month:'short',day:'numeric'})}</span>`).join('')));
+    }
+  }
+  document.getElementById('yr-high').innerHTML = rows.join('') || li('Nothing yet', `Your first ${noun} of ${Y} will show up here.`);
+}
+
 function renderFacts(){
   const runs = app.runs, mi = app.run_stats.total_miles;
   const elev = runs.reduce((s,r)=>s+(r.elevation_gain_ft||0),0);
@@ -1368,7 +1550,7 @@ function init(data){
     ? 'Strava data updated ' + new Date(app.synced_at).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})
     : '';
 
-  renderHero(); renderSeason(); renderFacts(); renderRecords(); renderPhotos(); setupLightbox();
+  renderHero(); renderSeason(); setupYear(); renderFacts(); renderRecords(); renderPhotos(); setupLightbox();
   renderCalendar(); setupLog();
   if (chartDefaults()){ updateProgressChart(); updateCumulativeChart(); updatePaceChart(); updateHRChart(); updateDistChart(); }
   setInterval(tickClocks, 1000);
