@@ -1,5 +1,5 @@
 {
-  "synced_at": "2026-12-10T03:16:01.049Z",
+  "synced_at": "2026-12-12T09:43:47.319Z",
   "athlete": {
     "name": "Shubham Patel",
     "username": null,
@@ -9,8 +9,8 @@
     "country": "United States"
   },
   "run_stats": {
-    "total_runs": 1254,
-    "total_miles": 5777,
+    "total_runs": 1255,
+    "total_miles": 5783.3,
     "total_races": 12,
     "years_active": 11
   },
@@ -46,6 +46,29 @@
     }
   },
   "runs": [
+    {
+      "id": 21315023961,
+      "name": "SLUUP 10k",
+      "type": "run",
+      "date": "2026-12-11",
+      "distance_miles": 6.23,
+      "distance_meters": 10033.2,
+      "moving_time": 3756,
+      "elapsed_time": 4269,
+      "time_formatted": "1:02:36",
+      "elevation_gain_ft": 184,
+      "average_heartrate": 161.2,
+      "max_heartrate": 189,
+      "is_race": false,
+      "location": null,
+      "start_lat": 47.626243,
+      "start_lng": -122.336705,
+      "kudos": 13,
+      "photos": 3,
+      "strava_url": "https://www.strava.com/activities/21315023961",
+      "pace": "10:02",
+      "distance_category": "10k"
+    },
     {
       "id": 21266776579,
       "name": "Quick intervals",
@@ -132,7 +155,7 @@
       "location": null,
       "start_lat": 47.622086,
       "start_lng": -122.346829,
-      "kudos": 64,
+      "kudos": 65,
       "photos": 3,
       "strava_url": "https://www.strava.com/activities/21169755720",
       "pace": "9:30",
