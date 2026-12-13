@@ -1,5 +1,5 @@
 {
-  "synced_at": "2026-12-12T09:43:47.319Z",
+  "synced_at": "2026-12-13T04:37:24.477Z",
   "athlete": {
     "name": "Shubham Patel",
     "username": null,
@@ -63,7 +63,7 @@
       "location": null,
       "start_lat": 47.626243,
       "start_lng": -122.336705,
-      "kudos": 13,
+      "kudos": 24,
       "photos": 3,
       "strava_url": "https://www.strava.com/activities/21315023961",
       "pace": "10:02",
@@ -247,7 +247,7 @@
       "location": null,
       "start_lat": 47.626245,
       "start_lng": -122.336498,
-      "kudos": 37,
+      "kudos": 38,
       "photos": 2,
       "strava_url": "https://www.strava.com/activities/21065021740",
       "pace": "9:28",
