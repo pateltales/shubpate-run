@@ -1,5 +1,5 @@
 {
-  "synced_at": "2026-12-14T14:23:42.570Z",
+  "synced_at": "2026-12-15T14:04:38.693Z",
   "athlete": {
     "name": "Shubham Patel",
     "username": null,
@@ -9,8 +9,8 @@
     "country": "United States"
   },
   "run_stats": {
-    "total_runs": 1255,
-    "total_miles": 5783.3,
+    "total_runs": 1256,
+    "total_miles": 5785.3,
     "total_races": 12,
     "years_active": 11
   },
@@ -47,6 +47,29 @@
   },
   "runs": [
     {
+      "id": 21348572540,
+      "name": "Wierd 2miler",
+      "type": "run",
+      "date": "2026-12-14",
+      "distance_miles": 2,
+      "distance_meters": 3218.7,
+      "moving_time": 1120,
+      "elapsed_time": 1221,
+      "time_formatted": "18:40",
+      "elevation_gain_ft": 0,
+      "average_heartrate": 161.9,
+      "max_heartrate": 194,
+      "is_race": false,
+      "location": null,
+      "start_lat": null,
+      "start_lng": null,
+      "kudos": 14,
+      "photos": 1,
+      "strava_url": "https://www.strava.com/activities/21348572540",
+      "pace": "9:20",
+      "distance_category": "other"
+    },
+    {
       "id": 21315023961,
       "name": "SLUUP 10k",
       "type": "run",
@@ -63,7 +86,7 @@
       "location": null,
       "start_lat": 47.626243,
       "start_lng": -122.336705,
-      "kudos": 28,
+      "kudos": 29,
       "photos": 3,
       "strava_url": "https://www.strava.com/activities/21315023961",
       "pace": "10:02",
