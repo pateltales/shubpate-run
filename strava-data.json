@@ -1,5 +1,5 @@
 {
-  "synced_at": "2026-12-24T23:02:45.290Z",
+  "synced_at": "2026-12-25T06:18:54.178Z",
   "athlete": {
     "name": "Shubham Patel",
     "username": null,
@@ -9,8 +9,8 @@
     "country": "United States"
   },
   "run_stats": {
-    "total_runs": 1261,
-    "total_miles": 5813.2,
+    "total_runs": 1262,
+    "total_miles": 5820.3,
     "total_races": 12,
     "years_active": 11
   },
@@ -47,6 +47,29 @@
   },
   "runs": [
     {
+      "id": 21459940101,
+      "name": "Day 4/7: 7x7 sufferfest",
+      "type": "run",
+      "date": "2026-12-24",
+      "distance_miles": 7.05,
+      "distance_meters": 11345.9,
+      "moving_time": 4945,
+      "elapsed_time": 5051,
+      "time_formatted": "1:22:25",
+      "elevation_gain_ft": 0,
+      "average_heartrate": 152.1,
+      "max_heartrate": 171,
+      "is_race": false,
+      "location": null,
+      "start_lat": null,
+      "start_lng": null,
+      "kudos": 11,
+      "photos": 1,
+      "strava_url": "https://www.strava.com/activities/21459940101",
+      "pace": "11:41",
+      "distance_category": "10k"
+    },
+    {
       "id": 21449514791,
       "name": "Day 3/7 : 7x7 challenge",
       "type": "run",
@@ -63,7 +86,7 @@
       "location": null,
       "start_lat": 47.675348,
       "start_lng": -122.200717,
-      "kudos": 29,
+      "kudos": 33,
       "photos": 1,
       "strava_url": "https://www.strava.com/activities/21449514791",
       "pace": "10:30",
@@ -86,7 +109,7 @@
       "location": null,
       "start_lat": 47.626184,
       "start_lng": -122.336794,
-      "kudos": 38,
+      "kudos": 40,
       "photos": 2,
       "strava_url": "https://www.strava.com/activities/21438319833",
       "pace": "9:31",
@@ -109,7 +132,7 @@
       "location": null,
       "start_lat": null,
       "start_lng": null,
-      "kudos": 28,
+      "kudos": 29,
       "photos": 1,
       "strava_url": "https://www.strava.com/activities/21424382351",
       "pace": "10:48",
