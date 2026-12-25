@@ -1,5 +1,5 @@
 {
-  "synced_at": "2026-12-25T13:59:12.431Z",
+  "synced_at": "2026-12-25T23:02:13.212Z",
   "athlete": {
     "name": "Shubham Patel",
     "username": null,
@@ -9,8 +9,8 @@
     "country": "United States"
   },
   "run_stats": {
-    "total_runs": 1262,
-    "total_miles": 5820.3,
+    "total_runs": 1263,
+    "total_miles": 5827.5,
     "total_races": 12,
     "years_active": 11
   },
@@ -47,6 +47,29 @@
   },
   "runs": [
     {
+      "id": 21467152830,
+      "name": "Day 5/7 : Alki Beach Run",
+      "type": "run",
+      "date": "2026-12-25",
+      "distance_miles": 7.2,
+      "distance_meters": 11591.3,
+      "moving_time": 4470,
+      "elapsed_time": 4904,
+      "time_formatted": "1:14:30",
+      "elevation_gain_ft": 210,
+      "average_heartrate": 161.3,
+      "max_heartrate": 187,
+      "is_race": false,
+      "location": null,
+      "start_lat": 47.586483,
+      "start_lng": -122.385729,
+      "kudos": 7,
+      "photos": 2,
+      "strava_url": "https://www.strava.com/activities/21467152830",
+      "pace": "10:21",
+      "distance_category": "10k"
+    },
+    {
       "id": 21459940101,
       "name": "Day 4/7: 7x7 sufferfest",
       "type": "run",
@@ -63,7 +86,7 @@
       "location": null,
       "start_lat": null,
       "start_lng": null,
-      "kudos": 15,
+      "kudos": 20,
       "photos": 1,
       "strava_url": "https://www.strava.com/activities/21459940101",
       "pace": "11:41",
