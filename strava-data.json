@@ -1,5 +1,5 @@
 {
-  "synced_at": "2026-12-26T21:58:47.858Z",
+  "synced_at": "2026-12-27T05:55:53.577Z",
   "athlete": {
     "name": "Shubham Patel",
     "username": null,
@@ -9,8 +9,8 @@
     "country": "United States"
   },
   "run_stats": {
-    "total_runs": 1263,
-    "total_miles": 5827.5,
+    "total_runs": 1264,
+    "total_miles": 5834.7,
     "total_races": 12,
     "years_active": 11
   },
@@ -47,6 +47,29 @@
   },
   "runs": [
     {
+      "id": 21479029034,
+      "name": "Day 6/7: This felt good",
+      "type": "run",
+      "date": "2026-12-26",
+      "distance_miles": 7.2,
+      "distance_meters": 11587.3,
+      "moving_time": 4370,
+      "elapsed_time": 4370,
+      "time_formatted": "1:12:50",
+      "elevation_gain_ft": 0,
+      "average_heartrate": 165,
+      "max_heartrate": 180,
+      "is_race": false,
+      "location": null,
+      "start_lat": null,
+      "start_lng": null,
+      "kudos": 16,
+      "photos": 1,
+      "strava_url": "https://www.strava.com/activities/21479029034",
+      "pace": "10:07",
+      "distance_category": "10k"
+    },
+    {
       "id": 21467152830,
       "name": "Day 5/7 : Alki Beach Run",
       "type": "run",
@@ -63,7 +86,7 @@
       "location": null,
       "start_lat": 47.586483,
       "start_lng": -122.385729,
-      "kudos": 36,
+      "kudos": 37,
       "photos": 2,
       "strava_url": "https://www.strava.com/activities/21467152830",
       "pace": "10:21",
